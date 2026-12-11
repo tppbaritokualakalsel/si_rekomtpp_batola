@@ -1,0 +1,2813 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Si-RekomTPP Barito Kuala — Otomatisasi Rekom Gaji DRP ke Excel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f0f9ff;
+      color: #0f172a;
+    }
+    .table-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: #e0f2fe;
+      border-radius: 9999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #7dd3fc;
+      border-radius: 9999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb:hover {
+      background: #38bdf8;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-sky-50/60 text-slate-900">
+  <!-- Auth Gate (3 Tabs: Login, Daftar Baru, Admin) -->
+  <div id="authGate" class="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-br from-sky-100 via-sky-50 to-cyan-100">
+    <!-- Logo Kemendesa di tengah atas (di atas kotak kartu login) -->
+    <div class="mb-4 flex flex-col items-center justify-center">
+      <div class="h-20 w-20 rounded-2xl bg-white p-2 border border-sky-200 shadow-sm flex items-center justify-center">
+        <img
+          src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSRXh19Cn6phOlrPzOZ_U1vUW6pLdLn3T152hGVWog2VA&s=10"
+          alt="Logo Kementerian Desa dan Pembangunan Daerah Tertinggal"
+          class="h-full w-full object-contain"
+          onerror="this.style.display='none';"
+        />
+      </div>
+    </div>
+
+    <div class="w-full max-w-2xl bg-white rounded-2xl border border-sky-200 shadow-lg overflow-hidden">
+      <div class="bg-sky-700 text-white px-6 py-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="h-11 w-15 rounded-xl bg-white p-1.5 shadow-sx flex items-center justify-center shrink-0">
+              <img
+                src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhVVQ6P6m72JKZlDF7lCFRuwFosWR7KFBHasryk3mYza9nt-Aaej_qNYQ3KLzJhNPOsD51RrPrU95_CEYy9-nI-Yf82yDH-KycDzh9ZSBfvIICcRbSM38BRQMHRB7aCO9KUy2oDH-bADZXJyO98geFdSj9tcwOgNpbiU0-kkXU1sSObhQRUDkcyAY1fXCVj/s919/Pendamping%20Desa.png"
+                alt="Logo TPP"
+                class="h-full w-full object-contain"
+                onerror="this.style.display='none';"
+              />
+            </div>
+          </div>
+          <div class="sm:text-right">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-snug">Si-RekomTPP Barito Kuala</h1>
+            <p class="text-[11px] text-sky-100/90 leading-snug">Portal Akses Rekomendasi Pembayaran Honorarium & BOP TPP</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Tabs Navigation -->
+      <div class="grid grid-cols-3 border-b border-sky-200 bg-sky-50/70 text-xs font-bold">
+        <button id="tabBtnLogin" type="button" data-auth-tab="login" class="py-3 px-2 text-center bg-white text-sky-800 border-b-2 border-sky-600 cursor-pointer transition">
+          1. Login
+        </button>
+        <button id="tabBtnRegister" type="button" data-auth-tab="register" class="py-3 px-2 text-center text-slate-600 hover:text-sky-800 border-b-2 border-transparent cursor-pointer transition">
+          2. Daftar Baru
+        </button>
+        <button id="tabBtnAdmin" type="button" data-auth-tab="admin" class="py-3 px-2 text-center text-slate-600 hover:text-sky-800 border-b-2 border-transparent cursor-pointer transition">
+          3. Admin
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div id="authFeedback" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-semibold"></div>
+
+        <!-- TAB 1: LOGIN -->
+        <form id="formLoginTab" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-sky-950 mb-1">NIK atau Nama Akun</label>
+            <input id="loginIdentifier" type="text" required placeholder="Masukkan NIK atau Nama terdaftar" class="w-full rounded-xl border border-sky-200 bg-sky-50/50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-sky-950 mb-1">Kata Sandi</label>
+            <input id="loginPassword" type="password" required placeholder="Masukkan kata sandi" class="w-full rounded-xl border border-sky-200 bg-sky-50/50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm shadow-xs transition cursor-pointer">
+            Masuk ke Aplikasi
+          </button>
+        </form>
+
+        <!-- TAB 2: DAFTAR BARU -->
+        <form id="formRegisterTab" class="hidden space-y-3">
+          <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-[11px] text-amber-900 leading-relaxed">
+            <strong>Ketentuan Pendaftaran:</strong> Khusus <strong>Pendamping Desa (PD)</strong> dengan Jabatan <strong>Koordinator Kecamatan</strong> atau <strong>TAPM Kab/Kota</strong> dengan Jabatan <strong>Koordinator Kabupaten</strong>.
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-sky-950 mb-1">Posisi</label>
+              <select id="regPosisi" class="w-full rounded-xl border border-sky-200 bg-sky-50/50 px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                <option value="PD">PD (Pendamping Desa)</option>
+                <option value="TAPM Kab/Kota">TAPM Kab/Kota</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-sky-950 mb-1">Jabatan</label>
+              <select id="regJabatan" class="w-full rounded-xl border border-sky-200 bg-sky-50/50 px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                <option value="Koordinator Kecamatan">Koordinator Kecamatan</option>
+                <option value="Koordinator Kabupaten">Koordinator Kabupaten</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-sky-950 mb-1">Nama Lengkap (Sesuai SK)</label>
+              <input id="regNama" type="text" required placeholder="Nama sesuai SK" class="w-full rounded-xl border border-sky-200 bg-sky-50/50 px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-sky-950 mb-1">NIK</label>
+              <input id="regNik" type="text" required placeholder="16 digit NIK" class="w-full rounded-xl border border-sky-200 bg-sky-50/50 px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-sky-950 mb-1">No. Urut SK (Opsional)</label>
+              <input id="regNoSk" type="text" placeholder="Contoh: 12" class="w-full rounded-xl border border-sky-200 bg-sky-50/50 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-sky-950 mb-1">Kata Sandi</label>
+              <input id="regPassword" type="password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full rounded-xl border border-sky-200 bg-sky-50/50 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-xs transition cursor-pointer">
+            Daftar Akun Koordinator
+          </button>
+        </form>
+
+        <!-- TAB 3: ADMIN -->
+        <form id="formAdminTab" class="hidden space-y-3.5">
+          <div class="rounded-xl bg-sky-50 border border-sky-200 p-3 text-[11px] text-sky-900">
+            Masuk ke <strong>Panel Admin</strong> untuk melihat akun terdaftar, mengubah password, dan mengelola Master Data SK Personel.
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-sky-950 mb-1">Username Admin</label>
+            <input id="adminUsername" type="text" required placeholder="Masukkan username admin" class="w-full rounded-xl border border-sky-200 bg-sky-50/50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-sky-950 mb-1">Kata Sandi Admin</label>
+            <input id="adminPassword" type="password" required placeholder="Masukkan kata sandi admin" class="w-full rounded-xl border border-sky-200 bg-sky-50/50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-800 hover:bg-sky-700 text-white font-bold text-sm shadow-xs transition cursor-pointer">
+            Login Admin
+          </button>
+        </form>
+      </div>
+
+      <!-- Versi Aplikasi & Copyright -->
+      <div class="px-6 py-3.5 bg-sky-50/90 border-t border-sky-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+        <span>Versi Aplikasi: <strong id="appVersionLabel" class="text-sky-950">V1.0.0</strong></span>
+        <span>Copyright © 2026 <strong>Wahidin Ilmi, TPP Kec. Wanaraya</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN DASHBOARD (Shown ONLY when Admin logs in) -->
+  <div id="adminWrapper" class="hidden min-h-screen flex flex-col">
+    <header class="bg-sky-900 text-white border-b border-sky-950 sticky top-0 z-30 shadow-sm">
+      <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-200 font-extrabold text-sm">
+            ADM
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight">Panel Administrator — Si-RekomTPP</h1>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-300/20 text-amber-200 border border-amber-300/40">
+                V1.0.0 • Mode Admin
+              </span>
+            </div>
+            <p class="text-xs text-sky-200/85">
+              Kelola Akun Terdaftar, Ubah Password & Master Data SK Personel
+            </p>
+          </div>
+        </div>
+
+        <button id="btnAdminLogout" type="button" class="px-3.5 py-2 text-xs font-bold rounded-lg bg-rose-600 hover:bg-rose-500 text-white transition cursor-pointer">
+          Keluar Admin
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
+      <div id="adminNotice" class="hidden rounded-xl px-4 py-3 text-xs font-semibold"></div>
+
+      <!-- Grid: Daftar Akun Terdaftar & Menu Pengubah Password -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Daftar Akun Terdaftar -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-sky-200 shadow-xs overflow-hidden">
+          <div class="px-5 py-4 border-b border-sky-100 bg-sky-50/60 flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-sky-950 uppercase tracking-wider">Daftar Akun Terdaftar</h2>
+              <p class="text-xs text-slate-600">Akun koordinator yang terdaftar pada sistem.</p>
+            </div>
+            <span id="adminUserCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-100 text-sky-900">
+              0 Akun
+            </span>
+          </div>
+          <div class="table-scroll overflow-x-auto max-h-72">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-sky-100/80 text-sky-950 border-b border-sky-200 font-bold">
+                  <th class="p-2.5 border-r border-sky-200 text-center w-10">No</th>
+                  <th class="p-2.5 border-r border-sky-200">Nama</th>
+                  <th class="p-2.5 border-r border-sky-200">NIK</th>
+                  <th class="p-2.5 border-r border-sky-200">Posisi</th>
+                  <th class="p-2.5 border-r border-sky-200">Jabatan</th>
+                  <th class="p-2.5 text-center w-16">Hapus</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersTableBody" class="divide-y divide-sky-100">
+                <!-- Diisi via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Menu Pengubah Password -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-sky-200 p-5 shadow-xs space-y-5">
+          <div>
+            <h2 class="text-sm font-bold text-sky-950 uppercase tracking-wider mb-1">Menu Pengubah Password</h2>
+            <p class="text-xs text-slate-600">Perbarui kata sandi Admin atau reset kata sandi akun pengguna terdaftar.</p>
+          </div>
+
+          <!-- Ubah Password Admin -->
+          <form id="formChangeAdminPass" class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200 space-y-2.5">
+            <p class="text-xs font-bold text-sky-950">Ubah Password Admin</p>
+            <input id="newAdminPassword" type="password" required minlength="4" placeholder="Password baru Admin" class="w-full rounded-lg border border-sky-200 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <button type="submit" class="w-full py-2 rounded-lg bg-sky-700 hover:bg-sky-600 text-white font-bold text-xs transition cursor-pointer">
+              Simpan Password Admin
+            </button>
+          </form>
+
+          <!-- Ubah Password Akun Terdaftar -->
+          <form id="formChangeUserPass" class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-2.5">
+            <p class="text-xs font-bold text-emerald-950">Ubah Password Akun Pengguna</p>
+            <select id="selectTargetUserPass" class="w-full rounded-lg border border-emerald-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800">
+              <option value="">-- Pilih akun pengguna --</option>
+            </select>
+            <input id="newUserPassword" type="password" required minlength="6" placeholder="Password baru pengguna (min. 6 karakter)" class="w-full rounded-lg border border-emerald-200 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="submit" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition cursor-pointer">
+              Perbarui Password Pengguna
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Master Data SK Personel (Admin Only Editable) -->
+      <section id="masterSkSection" class="bg-white rounded-2xl border border-sky-200 shadow-xs overflow-hidden">
+        <div class="px-5 py-4 border-b border-sky-100 bg-sky-50/60 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-bold text-sky-950 uppercase tracking-wider">Master Data SK Personel (No SK, Nama, NIK, Posisi & Jabatan)</h2>
+              <span id="masterSkCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-200/80 text-sky-950">
+                0 Data SK
+              </span>
+              <span id="masterSkLockBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300">
+                Dapat Diubah (Admin)
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 mt-0.5">
+              Import file Excel (<strong>.xlsx / .xls / .csv</strong>) berisi kolom <strong>No SK</strong>, <strong>Nama</strong>, <strong>NIK</strong>, <strong>Posisi</strong>, dan <strong>Jabatan</strong> agar Nomor SK otomatis terdeteksi saat upload DRP.
+            </p>
+          </div>
+
+          <div id="masterSkAdminControls" class="flex flex-wrap items-center gap-2">
+            <input id="masterExcelInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+            <button id="btnImportMasterExcel" type="button" class="px-3.5 py-2 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs flex items-center gap-1.5 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-3-3m3 3l3-3" />
+              </svg>
+              Import Excel Master SK
+            </button>
+            <button id="btnAddMasterRow" type="button" class="px-3 py-2 text-xs font-semibold rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 transition cursor-pointer">
+              + Tambah Baris SK
+            </button>
+            <button id="btnSyncMasterToTable" type="button" class="px-3 py-2 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-500 text-white transition cursor-pointer">
+              Terapkan Ulang ke Tabel
+            </button>
+            <button id="btnClearMasterSk" type="button" class="px-3 py-2 text-xs font-semibold rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer">
+              Kosongkan Master SK
+            </button>
+          </div>
+        </div>
+
+        <div id="masterImportStatus" class="px-5 py-2 text-xs text-sky-800 bg-sky-50/30 border-b border-sky-100">
+          Mendukung nama kolom Excel fleksibel: <strong>No SK / No. Urut SK</strong>, <strong>Nama / Nama Sesuai SK</strong>, <strong>NIK</strong>, <strong>Posisi</strong>, dan <strong>Jabatan</strong>.
+        </div>
+
+        <div class="table-scroll overflow-x-auto max-h-72">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="sticky top-0 z-10">
+              <tr class="bg-sky-100 text-sky-950 border-b border-sky-200 font-bold">
+                <th class="p-2 border-r border-sky-200 text-center w-12">#</th>
+                <th class="p-2 border-r border-sky-200 text-center w-28">No SK</th>
+                <th class="p-2 border-r border-sky-200 min-w-[200px]">Nama (Sesuai SK)</th>
+                <th class="p-2 border-r border-sky-200 min-w-[155px]">NIK</th>
+                <th class="p-2 border-r border-sky-200 text-center w-32">Posisi</th>
+                <th class="p-2 border-r border-sky-200 min-w-[190px]">Jabatan</th>
+                <th id="masterSkDeleteHeader" class="p-2 text-center w-14">Hapus</th>
+              </tr>
+            </thead>
+            <tbody id="masterSkTableBody" class="divide-y divide-sky-100">
+              <!-- Diisi otomatis via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bg-white border-t border-sky-200 py-4 px-6 text-xs text-slate-500">
+      <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+        <span>Si-RekomTPP Kabupaten Barito Kuala (V1.0.0) • Copyright © 2026 Wahidin Ilmi, TPP Kec. Wanaraya</span>
+        <span>Panel Administrasi Master Data SK & Akun</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Main Application Wrapper (Shown for Logged-in Users) -->
+  <div id="appWrapper" class="hidden min-h-screen flex flex-col">
+    <!-- Top Bar -->
+    <header class="bg-sky-700 text-white border-b border-sky-800 sticky top-0 z-30 shadow-sm">
+      <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-400/25 border border-sky-200/50 flex items-center justify-center text-sky-100 font-extrabold text-lg">
+            TPP
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight">Si-RekomTPP Barito Kuala</h1>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-100/20 text-sky-100 border border-sky-200/40">
+                V1.0.0 • DRP PDF → Excel (.xlsx)
+              </span>
+            </div>
+            <p class="text-xs text-sky-100/85">
+              Otomatisasi Rekomendasi Pembayaran Honorarium & BOP TPP • Kabupaten Barito Kuala
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="activeSessionBadge" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-sky-900/60 text-sky-100 border border-sky-500/40">
+            Pengguna aktif
+          </span>
+          <button id="btnClearData" type="button" class="px-3 py-2 text-xs font-semibold rounded-lg bg-sky-800/80 hover:bg-rose-700 text-sky-50 border border-sky-500/50 transition cursor-pointer">
+            Hapus Semua Data Tabel
+          </button>
+          <button id="btnExportExcel" type="button" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 shadow-sm flex items-center gap-2 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 16v-8m0 8l-3-3m3 3l3-3M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+            </svg>
+            Cetak / Download Excel (.xlsx)
+          </button>
+          <button id="btnLogout" type="button" class="px-3 py-2 text-xs font-semibold rounded-lg bg-slate-900/40 hover:bg-slate-900/70 text-white border border-sky-400/40 transition cursor-pointer">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="userMainContainer" class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
+      <!-- Periode & Upload DRP -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Pengaturan Periode -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-sky-200 p-5 shadow-xs flex flex-col justify-between space-y-4">
+          <div>
+            <h2 class="text-sm font-bold text-sky-900 uppercase tracking-wider mb-3">1. Pengaturan Periode, Hari Libur & Kecamatan</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-sky-900/80 mb-1">Bulan Rekomendasi</label>
+                <select id="selectBulan" class="w-full rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                  <option value="JANUARI">Januari</option>
+                  <option value="FEBRUARI">Februari</option>
+                  <option value="MARET">Maret</option>
+                  <option value="APRIL">April</option>
+                  <option value="MEI">Mei</option>
+                  <option value="JUNI">Juni</option>
+                  <option value="JULI">Juli</option>
+                  <option value="AGUSTUS">Agustus</option>
+                  <option value="SEPTEMBER">September</option>
+                  <option value="OKTOBER">Oktober</option>
+                  <option value="NOVEMBER" selected>November</option>
+                  <option value="DESEMBER">Desember</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-sky-900/80 mb-1">Tahun</label>
+                <input id="inputTahun" type="number" value="2026" min="2023" max="2035" class="w-full rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+            </div>
+
+            <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-sky-900/80 mb-1">Kecamatan / Lokasi</label>
+                <select id="selectKecamatan" class="w-full rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                  <option value="Tabunganen">Tabunganen</option>
+                  <option value="Tamban">Tamban</option>
+                  <option value="Anjir Pasar">Anjir Pasar</option>
+                  <option value="Anjir Muara">Anjir Muara</option>
+                  <option value="Alalak">Alalak</option>
+                  <option value="Mandastana">Mandastana</option>
+                  <option value="Rantau Badauh">Rantau Badauh</option>
+                  <option value="Belawang">Belawang</option>
+                  <option value="Cerbon">Cerbon</option>
+                  <option value="Bakumpai">Bakumpai</option>
+                  <option value="Kuripan">Kuripan</option>
+                  <option value="Tabukan">Tabukan</option>
+                  <option value="Mekarsari">Mekarsari</option>
+                  <option value="Barambai">Barambai</option>
+                  <option value="Marabahan">Marabahan</option>
+                  <option value="Wanaraya" selected>Wanaraya</option>
+                  <option value="Jejangkit">Jejangkit</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-sky-900/80 mb-1">HK Efektif Bulan Ini (Otomatis / Edit)</label>
+                <input id="inputHkEfektif" type="number" value="21" min="1" max="31" class="w-full rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+            </div>
+
+            <div class="mt-3">
+              <label class="block text-xs font-semibold text-sky-900/80 mb-1">
+                Tanggal Libur Nasional / Cuti Bersama di Bulan Ini (Pisahkan koma)
+              </label>
+              <input id="inputLiburNasional" type="text" placeholder="Contoh: 1, 17, 25 (Kosongkan jika tidak ada)" class="w-full rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <p id="infoHariKerjaText" class="text-[11px] text-sky-700 font-medium mt-1">
+                Otomatis menghitung tanggal wajib isi di luar Hari Minggu & Libur Nasional.
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-sky-100 flex items-center justify-between text-xs text-slate-500">
+            <span>Target Jam Kerja: <strong class="text-sky-900">140 Jam</strong></span>
+            <span>Target KL (Tanpa ST): <strong class="text-sky-900">PD/PLD 15 Hr • TAPM 10 Hr</strong></span>
+          </div>
+        </div>
+
+        <!-- Dropzone Upload PDF DRP -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-sky-200 p-5 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h2 class="text-sm font-bold text-sky-900 uppercase tracking-wider">2. Unggah File PDF DRP Personel Kecamatan</h2>
+              <div class="flex items-center gap-2">
+                <button id="btnSelectPdfTrigger" type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-600 hover:bg-sky-500 text-white transition cursor-pointer">
+                  + Pilih File PDF DRP
+                </button>
+                <span id="parseStatusBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">
+                  Menunggu unggahan PDF DRP
+                </span>
+              </div>
+            </div>
+
+            <div id="dropZone" role="button" tabindex="0" class="border-2 border-dashed border-sky-300 hover:border-sky-500 bg-sky-50/60 hover:bg-sky-100/70 rounded-xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition">
+              <svg class="w-9 h-9 text-sky-600 mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+              <p class="text-sm font-bold text-sky-950">
+                Klik kotak ini atau tombol biru di atas untuk memilih file PDF DRP
+              </p>
+              <p class="text-xs text-slate-500 mt-1">
+                Nomor SK akan otomatis terdeteksi berdasarkan Master Data SK yang dikelola Admin.
+              </p>
+              <input id="pdfInput" type="file" accept=".pdf,application/pdf" multiple class="hidden" />
+            </div>
+          </div>
+
+          <div id="uploadedFilesLog" class="mt-3 flex flex-wrap gap-2 text-xs text-slate-600">
+            <span class="text-slate-400 italic">Belum ada file PDF DRP yang diunggah. Tabel akan otomatis terisi setelah Anda mengunggah PDF DRP.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Master Data SK Slot (Locked Read-Only for Non-Admin Users) -->
+      <div id="userMasterSkSlot"></div>
+
+      <!-- Ringkasan Cepat -->
+      <section class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="bg-white rounded-xl border border-sky-200 p-4">
+          <p class="text-xs font-semibold text-sky-800/80">Personel Terunggah</p>
+          <p id="statTotalPersonel" class="text-2xl font-extrabold text-sky-950 mt-1">0</p>
+          <p id="statRoleBreakdown" class="text-[11px] text-slate-500 mt-0.5">0 PD • 0 PLD</p>
+        </div>
+        <div class="bg-white rounded-xl border border-sky-200 p-4">
+          <p class="text-xs font-semibold text-sky-800/80">Dibayar Penuh</p>
+          <p id="statDibayarPenuh" class="text-2xl font-extrabold text-sky-600 mt-1">0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">HK ≥ HK Efektif, JK ≥ 140j, KL ≥ Min</p>
+        </div>
+        <div class="bg-white rounded-xl border border-sky-200 p-4">
+          <p class="text-xs font-semibold text-sky-800/80">Dibayar Sebagian</p>
+          <p id="statDibayarSebagian" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Ada selisih HK, KL, atau Jam Kerja</p>
+        </div>
+        <div class="bg-white rounded-xl border border-sky-200 p-4">
+          <p class="text-xs font-semibold text-sky-800/80">Perlu Verval / Cuti</p>
+          <p id="statCutiOrKurang" class="text-2xl font-extrabold text-blue-600 mt-1">0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Ada tanggal kosong / cuti / kurang jam</p>
+        </div>
+      </section>
+
+      <!-- Tabel Rekom Gaji (Verval) -->
+      <section class="bg-white rounded-2xl border border-sky-200 shadow-xs overflow-hidden">
+        <div class="px-5 py-4 border-b border-sky-100 bg-sky-50/40 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-sky-950">3. Tabel Rekomendasi Pembayaran Honorarium & BOP TPP (Verval)</h2>
+            <p class="text-xs text-slate-600">
+              Kolom kekurangan berwarna <strong>merah otomatis</strong> (baik di pratinjau maupun file Excel) jika KL < Min (15 hr PD/PLD, 10 hr TAPM), Total HK < HK Efektif, atau Jam Kerja < 140 Jam.
+            </p>
+          </div>
+          <button id="btnAddPerson" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 transition cursor-pointer">
+            + Tambah Baris Manual
+          </button>
+        </div>
+
+        <div class="table-scroll overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-sky-100/80 text-sky-950 border-b border-sky-200 font-bold">
+                <th class="p-2.5 border-r border-sky-200 text-center w-10">No</th>
+                <th class="p-2.5 border-r border-sky-200 text-center w-20 bg-emerald-50/80">No SK</th>
+                <th class="p-2.5 border-r border-sky-200 min-w-[175px]">Nama Sesuai SK</th>
+                <th class="p-2.5 border-r border-sky-200 min-w-[140px]">NIK</th>
+                <th class="p-2.5 border-r border-sky-200 text-center w-20">Posisi</th>
+                <th class="p-2.5 border-r border-sky-200 min-w-[155px]">Jabatan</th>
+                <th class="p-2.5 border-r border-sky-200 text-center w-16">HK Efektif</th>
+                <th class="p-2.5 border-r border-sky-200 text-center w-16 bg-sky-200/50">HK DRP</th>
+                <th class="p-2.5 border-r border-sky-200 text-center w-16 bg-sky-200/50">KL DRP</th>
+                <th class="p-2.5 border-r border-sky-200 text-center w-16">KL Verval</th>
+                <th class="p-2.5 border-r border-sky-200 text-center w-14">Ada ST?</th>
+                <th class="p-2.5 border-r border-sky-200 text-center w-16">Hari ST</th>
+                <th class="p-2.5 border-r border-sky-200 text-center w-16 bg-amber-50/70">Min KL</th>
+                <th class="p-2.5 border-r border-sky-200 text-center w-16 bg-rose-50/70">Kurang KL</th>
+                <th class="p-2.5 border-r border-sky-200 text-center w-16 bg-sky-200/50">Akt. DRP</th>
+                <th class="p-2.5 border-r border-sky-200 text-center w-16">Akt. Verval</th>
+                <th class="p-2.5 border-r border-sky-200 text-center w-20 bg-sky-100">Total HK Verval</th>
+                <th class="p-2.5 border-r border-sky-200 text-center w-16 bg-rose-50/70">Kurang HK</th>
+                <th class="p-2.5 border-r border-sky-200 min-w-[130px] bg-sky-200/50">Jam DRP</th>
+                <th class="p-2.5 border-r border-sky-200 min-w-[130px]">Jam Verval</th>
+                <th class="p-2.5 border-r border-sky-200 text-center w-16 bg-rose-50/70">Kurang Jam (<140)</th>
+                <th class="p-2.5 border-r border-sky-200 min-w-[125px]">Jenis Cuti/Izin</th>
+                <th class="p-2.5 border-r border-sky-200 text-center w-16">Hari Cuti</th>
+                <th class="p-2.5 border-r border-sky-200 min-w-[175px]">Rekomendasi</th>
+                <th class="p-2.5 border-r border-sky-200 min-w-[320px]">Keterangan (Termasuk Tgl Tidak Diisi)</th>
+                <th class="p-2.5 text-center w-12">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="rekomTableBody" class="divide-y divide-sky-100">
+              <!-- Diisi otomatis via JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Pratinjau Matriks Cek HK -->
+      <section class="bg-white rounded-2xl border border-sky-200 shadow-xs overflow-hidden">
+        <div class="px-5 py-4 border-b border-sky-100 bg-sky-50/40 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-sky-950">4. Pratinjau Matriks Cek Input DRP Tiap Hari Kerja (Sheet "Cek HK")</h2>
+            <p class="text-xs text-slate-600">Tanggal berwarna kuning menandakan Hari Sabtu, dan merah muda menandakan Hari Minggu / Libur Nasional.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-semibold text-sky-900">Personel:</label>
+            <select id="selectCekHkPerson" class="rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-1.5 text-xs font-semibold text-slate-800"></select>
+          </div>
+        </div>
+        <div id="cekHkPreviewContainer" class="p-4 overflow-x-auto">
+          <!-- Diisi via JS -->
+        </div>
+      </section>
+    </main>
+
+    <footer class="bg-white border-t border-sky-200 py-4 px-6 text-xs text-slate-500">
+      <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+        <span>Si-RekomTPP Kabupaten Barito Kuala (V1.0.0) • Copyright © 2026 Wahidin Ilmi, TPP Kec. Wanaraya</span>
+        <span>Pemrosesan PDF, Import Excel & pembuatan file Excel (.xlsx) berjalan 100% di browser Anda</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const APP_VERSION = 'V1.0.0';
+    const STORAGE_KEY = 'si_rekom_tpp_batola_v1_0_0_state';
+    const AUTH_STORAGE_KEY = 'si_rekom_tpp_batola_v1_0_0_auth';
+
+    const BULAN_MAP = {
+      JANUARI: 1,
+      FEBRUARI: 2,
+      MARET: 3,
+      APRIL: 4,
+      MEI: 5,
+      JUNI: 6,
+      JULI: 7,
+      AGUSTUS: 8,
+      SEPTEMBER: 9,
+      OKTOBER: 10,
+      NOVEMBER: 11,
+      DESEMBER: 12
+    };
+
+    const KECAMATAN_OPTIONS = [
+      'Tabunganen',
+      'Tamban',
+      'Anjir Pasar',
+      'Anjir Muara',
+      'Alalak',
+      'Mandastana',
+      'Rantau Badauh',
+      'Belawang',
+      'Cerbon',
+      'Bakumpai',
+      'Kuripan',
+      'Tabukan',
+      'Mekarsari',
+      'Barambai',
+      'Marabahan',
+      'Wanaraya',
+      'Jejangkit'
+    ];
+
+    const DEFAULT_HOLIDAYS_BY_YEAR_MONTH = {
+      '2025-1': [1, 27, 28, 29],
+      '2025-3': [28, 29, 31],
+      '2025-4': [1, 2, 3, 4, 7, 18],
+      '2025-5': [1, 12, 13, 29, 30],
+      '2025-6': [1, 6, 9, 27],
+      '2025-8': [17],
+      '2025-9': [5],
+      '2025-12': [25, 26],
+      '2026-1': [1, 16],
+      '2026-2': [16, 17],
+      '2026-3': [18, 19, 20, 21, 23, 24],
+      '2026-4': [3],
+      '2026-5': [1, 14, 15, 27, 28, 31],
+      '2026-6': [1, 16],
+      '2026-8': [17],
+      '2026-9': [4],
+      '2026-12': [25]
+    };
+
+    function sanitizeNamaOnly(rawName, fallbackName = 'TANPA NAMA') {
+      let cleaned = String(rawName || '').trim();
+      cleaned = cleaned
+        .replace(/\bProvinsi\s*:.*$/i, '')
+        .replace(/\bKabupaten\/Kota\s*:.*$/i, '')
+        .replace(/\bKabupaten\s*:.*$/i, '')
+        .replace(/\bKecamatan\s*:.*$/i, '')
+        .replace(/\bDesa\s*:.*$/i, '')
+        .replace(/\bPosisi\s*:.*$/i, '')
+        .replace(/\bNIK\s*:.*$/i, '')
+        .replace(/\bPeriode\s*:.*$/i, '')
+        .trim();
+      return cleaned || fallbackName;
+    }
+
+    function normalizeNameForMatch(name) {
+      return sanitizeNamaOnly(name)
+        .toUpperCase()
+        .replace(/[.,]/g, ' ')
+        .replace(/\b(S\.?PD|S\.?E|S\.?IP|S\.?SOS|S\.?T|S\.?KOM|S\.?H|M\.?A|M\.?PD|M\.?SI|M\.?M|M\.?E|A\.?MD|SH|ST|SE|MA|MM)\b/gi, ' ')
+        .replace(/[^A-Z\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function normalizePosisiValue(rawPos) {
+      const p = String(rawPos || '').trim().toUpperCase();
+      if (!p) return 'PD';
+      if (p.includes('TAPM')) return 'TAPM Kab/Kota';
+      if (p.includes('PLD')) return 'PLD';
+      if (p.includes('PD')) return 'PD';
+      return rawPos.trim();
+    }
+
+    function loadAuthState() {
+      try {
+        const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            adminUsername: parsed.adminUsername || 'admin',
+            adminPassword: parsed.adminPassword || 'batola2026',
+            users: Array.isArray(parsed.users) ? parsed.users : [],
+            session: parsed.session || null
+          };
+        }
+      } catch (e) {
+        console.warn('Gagal memuat auth state:', e);
+      }
+      return {
+        adminUsername: 'admin',
+        adminPassword: 'batola2026',
+        users: [],
+        session: null
+      };
+    }
+
+    function saveAuthState() {
+      try {
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authState));
+      } catch (e) {
+        console.warn('Gagal menyimpan auth state:', e);
+      }
+    }
+
+    let authState = loadAuthState();
+
+    function setAuthFeedback(message, type = 'error') {
+      const box = document.getElementById('authFeedback');
+      if (!box) return;
+      box.classList.remove('hidden', 'bg-rose-50', 'text-rose-800', 'border-rose-200', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'border');
+      box.classList.add('border');
+      if (type === 'success') {
+        box.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+      } else {
+        box.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
+      }
+      box.textContent = message;
+    }
+
+    function setAdminNotice(message, type = 'success') {
+      const box = document.getElementById('adminNotice');
+      if (!box) return;
+      box.classList.remove('hidden', 'bg-rose-50', 'text-rose-800', 'border-rose-200', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'border');
+      box.classList.add('border');
+      if (type === 'success') {
+        box.classList.add('bg-emerald-50', 'text-emerald-900', 'border-emerald-200');
+      } else {
+        box.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
+      }
+      box.textContent = message;
+    }
+
+    function switchAuthTab(tabName, keepFeedback = false) {
+      const tabs = ['login', 'register', 'admin'];
+      tabs.forEach((t) => {
+        const btn = document.querySelector(`button[data-auth-tab="${t}"]`);
+        const form = document.getElementById(
+          t === 'login' ? 'formLoginTab' : t === 'register' ? 'formRegisterTab' : 'formAdminTab'
+        );
+        if (t === tabName) {
+          btn.className = 'py-3 px-2 text-center bg-white text-sky-800 border-b-2 border-sky-600 cursor-pointer transition';
+          form.classList.remove('hidden');
+        } else {
+          btn.className = 'py-3 px-2 text-center text-slate-600 hover:text-sky-800 border-b-2 border-transparent cursor-pointer transition';
+          form.classList.add('hidden');
+        }
+      });
+      if (!keepFeedback) {
+        const box = document.getElementById('authFeedback');
+        if (box) box.classList.add('hidden');
+      }
+    }
+
+    function isAdminSession() {
+      return authState.session && authState.session.role === 'admin';
+    }
+
+    function mountMasterSkSection() {
+      const section = document.getElementById('masterSkSection');
+      const adminSlot = document.getElementById('adminWrapper').querySelector('main');
+      const userSlot = document.getElementById('userMasterSkSlot');
+      const adminControls = document.getElementById('masterSkAdminControls');
+      const delHeader = document.getElementById('masterSkDeleteHeader');
+      const lockBadge = document.getElementById('masterSkLockBadge');
+
+      if (!section) return;
+
+      if (isAdminSession()) {
+        if (section.parentElement !== adminSlot) {
+          adminSlot.appendChild(section);
+        }
+        adminControls.classList.remove('hidden');
+        delHeader.classList.remove('hidden');
+        lockBadge.textContent = 'Dapat Diubah (Admin)';
+        lockBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300';
+      } else {
+        if (section.parentElement !== userSlot) {
+          userSlot.appendChild(section);
+        }
+        adminControls.classList.add('hidden');
+        delHeader.classList.add('hidden');
+        lockBadge.textContent = 'Dikunci (Hanya Admin)';
+        lockBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300';
+      }
+      renderMasterSkTable();
+    }
+
+    function renderAdminUsersPanel() {
+      const tbody = document.getElementById('adminUsersTableBody');
+      const badge = document.getElementById('adminUserCountBadge');
+      const userSelect = document.getElementById('selectTargetUserPass');
+      const users = authState.users || [];
+
+      if (badge) {
+        badge.textContent = `${users.length} Akun`;
+      }
+
+      if (userSelect) {
+        const prev = userSelect.value;
+        userSelect.innerHTML = '<option value="">-- Pilih akun pengguna --</option>';
+        users.forEach((u, i) => {
+          const opt = document.createElement('option');
+          opt.value = String(i);
+          opt.textContent = `${u.nama} (${u.posisi} - ${u.jabatan}) • NIK: ${u.nik}`;
+          userSelect.appendChild(opt);
+        });
+        if (prev !== '' && Number(prev) < users.length) {
+          userSelect.value = prev;
+        }
+      }
+
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      if (users.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="p-5 text-center text-slate-400">
+              Belum ada akun pengguna terdaftar.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      users.forEach((u, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-sky-50/60';
+        tr.innerHTML = `
+          <td class="p-2 border-r border-sky-100 text-center font-bold text-slate-500">${idx + 1}</td>
+          <td class="p-2 border-r border-sky-100 font-semibold text-slate-800">${u.nama}</td>
+          <td class="p-2 border-r border-sky-100 font-mono text-[11px]">${u.nik}</td>
+          <td class="p-2 border-r border-sky-100 font-semibold">${u.posisi}</td>
+          <td class="p-2 border-r border-sky-100">${u.jabatan}</td>
+          <td class="p-2 text-center">
+            <button type="button" data-del-user="${idx}" class="px-2 py-0.5 rounded text-rose-600 hover:bg-rose-50 font-bold cursor-pointer">×</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll('button[data-del-user]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const idx = Number(e.currentTarget.dataset.delUser);
+          const removed = authState.users[idx];
+          authState.users.splice(idx, 1);
+          saveAuthState();
+          renderAdminUsersPanel();
+          setAdminNotice(`Akun "${removed?.nama || ''}" telah dihapus.`);
+        });
+      });
+    }
+
+    function syncSessionVisibility() {
+      const gate = document.getElementById('authGate');
+      const adminWrap = document.getElementById('adminWrapper');
+      const appWrap = document.getElementById('appWrapper');
+      const badge = document.getElementById('activeSessionBadge');
+
+      if (!authState.session) {
+        gate.classList.remove('hidden');
+        adminWrap.classList.add('hidden');
+        appWrap.classList.add('hidden');
+        return;
+      }
+
+      gate.classList.add('hidden');
+
+      if (authState.session.role === 'admin') {
+        adminWrap.classList.remove('hidden');
+        appWrap.classList.add('hidden');
+        renderAdminUsersPanel();
+        mountMasterSkSection();
+      } else {
+        adminWrap.classList.add('hidden');
+        appWrap.classList.remove('hidden');
+        if (badge) {
+          badge.textContent = `${authState.session.nama} (${authState.session.posisi} - ${authState.session.jabatan})`;
+        }
+        mountMasterSkSection();
+      }
+    }
+
+    function isAllowedNewRegistration(posisi, jabatan) {
+      const p = String(posisi || '').trim();
+      const j = String(jabatan || '').trim();
+      const isPdKorcam = p === 'PD' && j === 'Koordinator Kecamatan';
+      const isTapmKorkab = p === 'TAPM Kab/Kota' && j === 'Koordinator Kabupaten';
+      return isPdKorcam || isTapmKorkab;
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.personnel)) {
+            parsed.personnel = parsed.personnel.map((p) => ({
+              ...p,
+              nama: sanitizeNamaOnly(p.nama),
+              jabatan: p.jabatan || ''
+            }));
+            parsed.masterSk = Array.isArray(parsed.masterSk)
+              ? parsed.masterSk.map((m) => ({
+                  noSk: m.noSk ?? '',
+                  nama: sanitizeNamaOnly(m.nama, ''),
+                  nik: String(m.nik || '').trim(),
+                  posisi: normalizePosisiValue(m.posisi || 'PD'),
+                  jabatan: String(m.jabatan || '').trim()
+                }))
+              : [];
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.warn('Gagal memuat state lokal:', e);
+      }
+      const defaultBulan = 'NOVEMBER';
+      const defaultTahun = 2026;
+      const defaultLibur = getDefaultHolidaysStr(defaultBulan, defaultTahun);
+      const hkCalc = calculateWorkingDaysInfo(defaultBulan, defaultTahun, defaultLibur);
+      return {
+        bulan: defaultBulan,
+        tahun: defaultTahun,
+        liburNasionalStr: defaultLibur,
+        hkEfektif: hkCalc.workingDays.length,
+        kecamatan: 'Wanaraya',
+        masterSk: [],
+        personnel: []
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Gagal menyimpan state:', e);
+      }
+    }
+
+    function matchMasterSk(nama, nik) {
+      const cleanNik = String(nik || '').replace(/\D+/g, '').trim();
+      const normName = normalizeNameForMatch(nama);
+      const list = state.masterSk || [];
+      if (list.length === 0) return null;
+
+      if (cleanNik) {
+        const byNik = list.find(
+          (m) => String(m.nik || '').replace(/\D+/g, '').trim() === cleanNik
+        );
+        if (byNik) return byNik;
+      }
+
+      if (normName) {
+        const exactName = list.find((m) => normalizeNameForMatch(m.nama) === normName);
+        if (exactName) return exactName;
+
+        const partialName = list.find((m) => {
+          const mNorm = normalizeNameForMatch(m.nama);
+          return mNorm && (mNorm.includes(normName) || normName.includes(mNorm));
+        });
+        if (partialName) return partialName;
+      }
+
+      return null;
+    }
+
+    function applyMasterSkToRecord(record, overwriteExisting = false) {
+      const matched = matchMasterSk(record.nama, record.nik);
+      if (!matched) return false;
+
+      if (overwriteExisting || record.noSk === '' || record.noSk === null || record.noSk === undefined) {
+        record.noSk = matched.noSk !== '' && matched.noSk !== null ? matched.noSk : record.noSk;
+      }
+      if (matched.nama && (overwriteExisting || !record.nama || record.nama === 'TANPA NAMA')) {
+        record.nama = sanitizeNamaOnly(matched.nama);
+      }
+      if (matched.nik && (overwriteExisting || !record.nik)) {
+        record.nik = String(matched.nik).trim();
+      }
+      if (matched.posisi && (overwriteExisting || !record.posisi)) {
+        record.posisi = normalizePosisiValue(matched.posisi);
+      }
+      if (matched.jabatan && (overwriteExisting || !record.jabatan)) {
+        record.jabatan = String(matched.jabatan).trim();
+      }
+      return true;
+    }
+
+    function syncAllPersonnelWithMasterSk() {
+      if (!isAdminSession()) return;
+      let matchedCount = 0;
+      state.personnel.forEach((p) => {
+        if (applyMasterSkToRecord(p, true)) {
+          matchedCount++;
+        }
+      });
+      saveState();
+      renderAll();
+      const statusEl = document.getElementById('masterImportStatus');
+      if (statusEl) {
+        statusEl.textContent = `Sinkronisasi selesai: ${matchedCount} dari ${state.personnel.length} baris pada tabel rekomendasi cocok dengan Master Data SK.`;
+      }
+    }
+
+    function parseMasterExcelFile(file) {
+      return new Promise((resolve, reject) => {
+        if (!window.XLSX) {
+          reject(new Error('Pustaka SheetJS (XLSX) gagal dimuat. Pastikan koneksi internet aktif.'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const firstSheetName = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[firstSheetName];
+            const rows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+
+            const pickField = (rowObj, candidates) => {
+              const keys = Object.keys(rowObj);
+              for (const cand of candidates) {
+                const target = cand.toLowerCase().replace(/[^a-z0-9]/g, '');
+                const foundKey = keys.find(
+                  (k) => k.toLowerCase().replace(/[^a-z0-9]/g, '') === target
+                );
+                if (foundKey !== undefined && String(rowObj[foundKey]).trim() !== '') {
+                  return String(rowObj[foundKey]).trim();
+                }
+              }
+              for (const cand of candidates) {
+                const target = cand.toLowerCase().replace(/[^a-z0-9]/g, '');
+                const foundKey = keys.find(
+                  (k) => k.toLowerCase().replace(/[^a-z0-9]/g, '').includes(target)
+                );
+                if (foundKey !== undefined && String(rowObj[foundKey]).trim() !== '') {
+                  return String(rowObj[foundKey]).trim();
+                }
+              }
+              return '';
+            };
+
+            const parsedItems = [];
+            rows.forEach((r) => {
+              const noSkVal = pickField(r, ['No SK', 'No. SK', 'Nomor SK', 'No Urut SK', 'Nomor Urut SK', 'No. Urut SK', 'No Urut', 'No']);
+              const namaVal = pickField(r, ['Nama', 'Nama Sesuai SK', 'Nama sesuai SK', 'Nama Lengkap', 'Nama Personel']);
+              const nikVal = pickField(r, ['NIK', 'No NIK', 'Nomor Induk Kependudukan']);
+              const posisiVal = pickField(r, ['Posisi', 'Peran', 'Level', 'Jenjang']);
+              const jabatanVal = pickField(r, ['Jabatan', 'Jabatan SK', 'Jabatan TPP', 'Uraian Jabatan']);
+
+              if (namaVal || nikVal || noSkVal) {
+                const numericNoSk = Number(noSkVal);
+                parsedItems.push({
+                  noSk: !isNaN(numericNoSk) && noSkVal !== '' ? numericNoSk : noSkVal,
+                  nama: sanitizeNamaOnly(namaVal, 'TANPA NAMA'),
+                  nik: nikVal.replace(/\s+/g, ''),
+                  posisi: normalizePosisiValue(posisiVal || 'PD'),
+                  jabatan: jabatanVal
+                });
+              }
+            });
+
+            resolve({ items: parsedItems, sheetName: firstSheetName });
+          } catch (err) {
+            reject(err);
+          }
+        };
+        reader.onerror = () => reject(new Error('Gagal membaca file Excel.'));
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    function renderMasterSkTable() {
+      const tbody = document.getElementById('masterSkTableBody');
+      const badge = document.getElementById('masterSkCountBadge');
+      const list = state.masterSk || [];
+      const canEdit = isAdminSession();
+
+      if (badge) {
+        badge.textContent = `${list.length} Data SK`;
+      }
+
+      tbody.innerHTML = '';
+      if (list.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="${canEdit ? 7 : 6}" class="p-5 text-center text-slate-400">
+              ${
+                canEdit
+                  ? 'Belum ada Master Data SK. Klik <strong>Import Excel Master SK</strong> atau <strong>+ Tambah Baris SK</strong>.'
+                  : 'Belum ada Master Data SK yang diatur oleh Admin.'
+              }
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const disAttr = canEdit ? '' : 'disabled';
+      const readOnlyClass = canEdit ? '' : 'bg-slate-100/80 text-slate-600 cursor-not-allowed';
+
+      list.forEach((item, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-sky-50/60';
+        tr.innerHTML = `
+          <td class="p-1.5 border-r border-sky-100 text-center font-bold text-slate-500">${idx + 1}</td>
+          <td class="p-1.5 border-r border-sky-100 text-center">
+            <input type="text" ${disAttr} data-m-field="noSk" data-m-idx="${idx}" value="${item.noSk ?? ''}" placeholder="No SK" class="w-full text-center rounded border border-sky-200 px-1.5 py-1 font-bold text-emerald-800 bg-emerald-50/40 ${readOnlyClass}" />
+          </td>
+          <td class="p-1.5 border-r border-sky-100">
+            <input type="text" ${disAttr} data-m-field="nama" data-m-idx="${idx}" value="${item.nama ?? ''}" placeholder="Nama sesuai SK" class="w-full rounded border border-sky-200 px-1.5 py-1 font-semibold text-slate-800 ${readOnlyClass}" />
+          </td>
+          <td class="p-1.5 border-r border-sky-100">
+            <input type="text" ${disAttr} data-m-field="nik" data-m-idx="${idx}" value="${item.nik ?? ''}" placeholder="NIK" class="w-full rounded border border-sky-200 px-1.5 py-1 font-mono text-[11px] ${readOnlyClass}" />
+          </td>
+          <td class="p-1.5 border-r border-sky-100 text-center">
+            <select ${disAttr} data-m-field="posisi" data-m-idx="${idx}" class="rounded border border-sky-200 px-1.5 py-1 font-semibold bg-white ${readOnlyClass}">
+              <option value="PD" ${item.posisi === 'PD' ? 'selected' : ''}>PD</option>
+              <option value="PLD" ${item.posisi === 'PLD' ? 'selected' : ''}>PLD</option>
+              <option value="TAPM Kab/Kota" ${item.posisi === 'TAPM Kab/Kota' ? 'selected' : ''}>TAPM Kab/Kota</option>
+            </select>
+          </td>
+          <td class="p-1.5 ${canEdit ? 'border-r border-sky-100' : ''}">
+            <input type="text" ${disAttr} data-m-field="jabatan" data-m-idx="${idx}" value="${item.jabatan ?? ''}" placeholder="Jabatan" class="w-full rounded border border-sky-200 px-1.5 py-1 ${readOnlyClass}" />
+          </td>
+          ${
+            canEdit
+              ? `<td class="p-1.5 text-center">
+                   <button type="button" data-m-del="${idx}" class="px-2 py-0.5 rounded text-rose-600 hover:bg-rose-50 font-bold cursor-pointer">×</button>
+                 </td>`
+              : ''
+          }
+        `;
+        tbody.appendChild(tr);
+      });
+
+      if (!canEdit) return;
+
+      tbody.querySelectorAll('input, select').forEach((el) => {
+        el.addEventListener('change', (e) => {
+          if (!isAdminSession()) return;
+          const idx = Number(e.target.dataset.mIdx);
+          const field = e.target.dataset.mField;
+          const row = state.masterSk[idx];
+          if (!row) return;
+          if (field === 'noSk') {
+            const num = Number(e.target.value);
+            row.noSk = !isNaN(num) && String(e.target.value).trim() !== '' ? num : e.target.value.trim();
+          } else if (field === 'nama') {
+            row.nama = sanitizeNamaOnly(e.target.value);
+          } else {
+            row[field] = e.target.value.trim();
+          }
+          saveState();
+          renderMasterSkTable();
+        });
+      });
+
+      tbody.querySelectorAll('button[data-m-del]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          if (!isAdminSession()) return;
+          const idx = Number(e.currentTarget.dataset.mDel);
+          state.masterSk.splice(idx, 1);
+          saveState();
+          renderMasterSkTable();
+        });
+      });
+    }
+
+    function getDefaultHolidaysStr(bulanName, tahun) {
+      const m = BULAN_MAP[bulanName.toUpperCase()] || 11;
+      const key = `${tahun}-${m}`;
+      const arr = DEFAULT_HOLIDAYS_BY_YEAR_MONTH[key] || [];
+      return arr.join(', ');
+    }
+
+    function parseHolidayDays(str, daysInMonth) {
+      if (!str || !str.trim()) return new Set();
+      const set = new Set();
+      str.split(/[,;\s]+/).forEach((part) => {
+        const n = parseInt(part.trim(), 10);
+        if (!isNaN(n) && n >= 1 && n <= daysInMonth) {
+          set.add(n);
+        }
+      });
+      return set;
+    }
+
+    function calculateWorkingDaysInfo(bulanName, tahun, liburStr) {
+      const monthIdx = (BULAN_MAP[bulanName.toUpperCase()] || 11) - 1;
+      const yearNum = Number(tahun) || 2026;
+      const daysInMonth = new Date(yearNum, monthIdx + 1, 0).getDate();
+      const holidaySet = parseHolidayDays(liburStr, daysInMonth);
+
+      const saturdays = [];
+      const sundays = [];
+      const weekendDays = [];
+      const workingDays = [];
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dayOfWeek = new Date(yearNum, monthIdx, d).getDay();
+        if (dayOfWeek === 6) {
+          saturdays.push(d);
+          weekendDays.push(d);
+        } else if (dayOfWeek === 0) {
+          sundays.push(d);
+          weekendDays.push(d);
+        } else if (!holidaySet.has(d)) {
+          workingDays.push(d);
+        }
+      }
+
+      return {
+        daysInMonth,
+        saturdays,
+        sundays,
+        weekendDays,
+        holidaySet,
+        workingDays
+      };
+    }
+
+    function formatMissingDatesRange(missingDates) {
+      if (!missingDates || missingDates.length === 0) return '';
+      return missingDates.join(', ');
+    }
+
+    function generateAutoKeterangan(person, bulanName, tahun, liburStr) {
+      const hkDrp = Number(person.hkDrp) || 0;
+      const klDrp = Number(person.klDrp) || 0;
+      const aktDrp = Number(person.aktDrp) || 0;
+      const jamMatch = String(person.jamDrp || '').match(/(\d+)\s*jam/i);
+      const menitMatch = String(person.jamDrp || '').match(/(\d+)\s*menit/i);
+      const totalJam = jamMatch ? parseInt(jamMatch[1], 10) : 0;
+      const totalMenit = menitMatch ? parseInt(menitMatch[1], 10) : 0;
+
+      const ketParts = [
+        `capaian HK ${hkDrp} hr`,
+        `KL ${klDrp} hr`,
+        `Aktifitas ${aktDrp} hr`,
+        `JK ${totalJam} jm` + (totalMenit > 0 ? ` ${totalMenit} mnt` : '')
+      ];
+
+      const hariCuti = Number(person.hariCuti) || 0;
+      if (hariCuti > 0) {
+        ketParts.push(
+          `${person.jenisCuti || 'Cuti'} ${hariCuti} Hari` +
+            (person.periodeCutiStr ? ` ${person.periodeCutiStr}` : '')
+        );
+      }
+
+      const dailyMap = person.dailyMap || {};
+      const filledDates = new Set();
+      Object.entries(dailyMap).forEach(([dayKey, val]) => {
+        if ((Number(val.akt) || 0) > 0 || (Number(val.kunlap) || 0) > 0) {
+          filledDates.add(Number(dayKey));
+        }
+      });
+
+      const workInfo = calculateWorkingDaysInfo(bulanName, tahun, liburStr);
+      const missingDates = workInfo.workingDays.filter((d) => !filledDates.has(d));
+
+      if (filledDates.size > 0) {
+        if (missingDates.length > 0) {
+          ketParts.push(`Tgl tidak diisi (di luar Sabtu, Minggu & Libur Nasional): tgl ${formatMissingDatesRange(missingDates)}`);
+        } else {
+          ketParts.push(`Semua hari kerja terisi penuh`);
+        }
+      }
+
+      return ketParts.join(', ');
+    }
+
+    function parseJamStr(str) {
+      if (!str) return 0;
+      const jamMatch = String(str).match(/(\d+)\s*jam/i);
+      const menitMatch = String(str).match(/(\d+)\s*menit/i);
+      const jam = jamMatch ? parseInt(jamMatch[1], 10) : 0;
+      const menit = menitMatch ? parseInt(menitMatch[1], 10) : 0;
+      return jam + menit / 60;
+    }
+
+    function computeMinKl(posisi, adaSt, hariSt) {
+      const pos = (posisi || '').trim().toUpperCase();
+      const st = (adaSt || 'N').trim().toUpperCase();
+      const m = Number(hariSt) || 0;
+      if (pos === 'TAPM KAB/KOTA' || pos === 'TAPM') {
+        return st === 'Y' ? Math.max(5, 10 - m) : 10;
+      }
+      if (pos === 'PD' || pos === 'PLD') {
+        return st === 'Y' ? Math.max(7, 15 - m) : 15;
+      }
+      return st === 'Y' ? Math.max(7, 15 - m) : 15;
+    }
+
+    function computeRowMetrics(person, hkEfektif) {
+      const H = Number(hkEfektif) || 21;
+      const I = Number(person.hkDrp) || 0;
+      const J = Number(person.klDrp) || 0;
+      const K = Number(person.klVerval) || 0;
+      const N = computeMinKl(person.posisi, person.adaSt, person.hariSt);
+      const P = Math.max(0, N - K);
+      const Q = Number(person.aktDrp) || 0;
+      const R = Number(person.aktVerval) || 0;
+
+      const S = I - (J - K) - (Q - R);
+      const T = Math.max(0, H - S);
+      const V = parseJamStr(person.jamDrp);
+      const X = parseJamStr(person.jamVerval);
+      const Z = Math.max(0, 140 - X);
+
+      const isKlKurang = K < N || P > 0;
+      const isHkKurang = S < H || T > 0;
+      const isJamKurang = V < 140 || X < 140 || Z > 0;
+
+      let rekomendasi = '';
+      if (S < 5 || X < 40) {
+        rekomendasi = '4. Tidak Dibayar';
+      } else if (S >= H && X >= 140 && K >= N) {
+        rekomendasi = '1. Dibayar Penuh';
+      } else if (S >= 5 && S <= 13 && X >= 40) {
+        rekomendasi = '3. Dibayar Honornya Saja';
+      } else if ((S > 13 && S < H) || K < N || X < 140) {
+        rekomendasi = '2. Dibayar Sebagian';
+      }
+
+      return {
+        H, I, J, K, N, P, Q, R, S, T, V, X, Z,
+        isKlKurang,
+        isHkKurang,
+        isJamKurang,
+        rekomendasi
+      };
+    }
+
+    function updateHolidayHelperText() {
+      const workInfo = calculateWorkingDaysInfo(state.bulan, state.tahun, state.liburNasionalStr);
+      const infoEl = document.getElementById('infoHariKerjaText');
+      if (infoEl) {
+        const holidayArr = Array.from(workInfo.holidaySet).sort((a, b) => a - b);
+        infoEl.textContent =
+          `Total ${workInfo.daysInMonth} hari | Sabtu & Minggu (Libur): tgl ${workInfo.weekendDays.join(', ')} | ` +
+          `Libur Nasional: ${holidayArr.length > 0 ? 'tgl ' + holidayArr.join(', ') : 'tidak ada'} ` +
+          `=> ${workInfo.workingDays.length} hari kerja efektif.`;
+      }
+    }
+
+    function refreshAllAutoKeterangan() {
+      state.personnel.forEach((p) => {
+        if (!p.isKeteranganEditedManually) {
+          p.keteranganManual = generateAutoKeterangan(p, state.bulan, state.tahun, state.liburNasionalStr);
+        }
+      });
+    }
+
+    function renderAll() {
+      document.getElementById('selectBulan').value = state.bulan;
+      document.getElementById('inputTahun').value = state.tahun;
+      document.getElementById('inputHkEfektif').value = state.hkEfektif;
+      document.getElementById('selectKecamatan').value = state.kecamatan;
+      document.getElementById('inputLiburNasional').value = state.liburNasionalStr || '';
+
+      updateHolidayHelperText();
+      renderMasterSkTable();
+      renderTable();
+      renderStats();
+      renderCekHkSelector();
+      renderCekHkPreview();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('rekomTableBody');
+      tbody.innerHTML = '';
+
+      if (state.personnel.length === 0) {
+        const emptyTr = document.createElement('tr');
+        emptyTr.innerHTML = `
+          <td colspan="26" class="p-8 text-center text-slate-400">
+            <p class="text-sm font-semibold text-sky-900 mb-1">Belum ada data personel yang ditampilkan</p>
+            <p class="text-xs">Unggah file PDF DRP milik PD & PLD kecamatan Anda (No SK otomatis terdeteksi dari Master SK Admin).</p>
+          </td>
+        `;
+        tbody.appendChild(emptyTr);
+        return;
+      }
+
+      state.personnel.forEach((p, idx) => {
+        const m = computeRowMetrics(p, state.hkEfektif);
+        const cleanNama = sanitizeNamaOnly(p.nama);
+        const badgeColor =
+          m.rekomendasi.startsWith('1.')
+            ? 'bg-sky-100 text-sky-900 border-sky-300'
+            : m.rekomendasi.startsWith('2.')
+            ? 'bg-amber-100 text-amber-800 border-amber-200'
+            : m.rekomendasi.startsWith('3.')
+            ? 'bg-cyan-100 text-cyan-800 border-cyan-200'
+            : 'bg-rose-100 text-rose-800 border-rose-200';
+
+        const klKurangCellClass = m.isKlKurang
+          ? 'bg-rose-600 text-white font-extrabold'
+          : 'text-slate-400 font-bold';
+        const hkKurangCellClass = m.isHkKurang
+          ? 'bg-rose-600 text-white font-extrabold'
+          : 'text-slate-400 font-bold';
+        const jamKurangCellClass = m.isJamKurang
+          ? 'bg-rose-600 text-white font-extrabold'
+          : 'text-slate-400 font-bold';
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-sky-50/70 transition';
+        tr.innerHTML = `
+          <td class="p-2 border-r border-sky-100 text-center font-bold text-slate-500">${idx + 1}</td>
+          <td class="p-2 border-r border-sky-100 text-center bg-emerald-50/40">
+            <input type="text" data-field="noSk" data-idx="${idx}" value="${p.noSk ?? ''}" placeholder="-" class="w-16 text-center rounded border border-emerald-300 bg-white px-1 py-1 font-bold text-emerald-900" />
+          </td>
+          <td class="p-2 border-r border-sky-100">
+            <input type="text" data-field="nama" data-idx="${idx}" value="${cleanNama}" class="w-full rounded border border-sky-200 px-1.5 py-1 font-bold text-slate-800" />
+          </td>
+          <td class="p-2 border-r border-sky-100">
+            <input type="text" data-field="nik" data-idx="${idx}" value="${p.nik ?? ''}" class="w-full rounded border border-sky-200 px-1.5 py-1 font-mono text-[11px]" />
+          </td>
+          <td class="p-2 border-r border-sky-100 text-center">
+            <select data-field="posisi" data-idx="${idx}" class="rounded border border-sky-200 px-1 py-1 font-semibold bg-white">
+              <option value="PD" ${p.posisi === 'PD' ? 'selected' : ''}>PD</option>
+              <option value="PLD" ${p.posisi === 'PLD' ? 'selected' : ''}>PLD</option>
+              <option value="TAPM Kab/Kota" ${p.posisi === 'TAPM Kab/Kota' ? 'selected' : ''}>TAPM</option>
+            </select>
+          </td>
+          <td class="p-2 border-r border-sky-100">
+            <input type="text" data-field="jabatan" data-idx="${idx}" value="${p.jabatan ?? ''}" placeholder="Jabatan" class="w-full rounded border border-sky-200 px-1.5 py-1 text-[11px]" />
+          </td>
+          <td class="p-2 border-r border-sky-100 text-center font-bold text-slate-700">${m.H}</td>
+          <td class="p-2 border-r border-sky-100 text-center bg-sky-50/70">
+            <input type="number" data-field="hkDrp" data-idx="${idx}" value="${m.I}" min="0" max="31" class="w-13 text-center rounded border border-sky-200 bg-white px-1 py-1 font-bold text-sky-900" />
+          </td>
+          <td class="p-2 border-r border-sky-100 text-center bg-sky-50/70">
+            <input type="number" data-field="klDrp" data-idx="${idx}" value="${m.J}" min="0" max="31" class="w-13 text-center rounded border border-sky-200 bg-white px-1 py-1 font-semibold" />
+          </td>
+          <td class="p-2 border-r border-sky-100 text-center">
+            <input type="number" data-field="klVerval" data-idx="${idx}" value="${m.K}" min="0" max="31" class="w-13 text-center rounded border border-sky-200 px-1 py-1 font-semibold" />
+          </td>
+          <td class="p-2 border-r border-sky-100 text-center">
+            <select data-field="adaSt" data-idx="${idx}" class="rounded border border-sky-200 px-1 py-1 font-semibold bg-white">
+              <option value="N" ${p.adaSt === 'N' ? 'selected' : ''}>N</option>
+              <option value="Y" ${p.adaSt === 'Y' ? 'selected' : ''}>Y</option>
+            </select>
+          </td>
+          <td class="p-2 border-r border-sky-100 text-center">
+            <input type="number" data-field="hariSt" data-idx="${idx}" value="${p.hariSt ?? 0}" min="0" max="31" class="w-13 text-center rounded border border-sky-200 px-1 py-1" />
+          </td>
+          <td class="p-2 border-r border-sky-100 text-center font-bold text-amber-800 bg-amber-50/50">${m.N}</td>
+          <td class="p-2 border-r border-sky-100 text-center ${klKurangCellClass}">${m.P}</td>
+          <td class="p-2 border-r border-sky-100 text-center bg-sky-50/70">
+            <input type="number" data-field="aktDrp" data-idx="${idx}" value="${m.Q}" min="0" max="31" class="w-13 text-center rounded border border-sky-200 bg-white px-1 py-1 font-semibold" />
+          </td>
+          <td class="p-2 border-r border-sky-100 text-center">
+            <input type="number" data-field="aktVerval" data-idx="${idx}" value="${m.R}" min="0" max="31" class="w-13 text-center rounded border border-sky-200 px-1 py-1 font-semibold" />
+          </td>
+          <td class="p-2 border-r border-sky-100 text-center font-extrabold text-sky-900 bg-sky-100/70">${m.S}</td>
+          <td class="p-2 border-r border-sky-100 text-center ${hkKurangCellClass}">${m.T}</td>
+          <td class="p-2 border-r border-sky-100 bg-sky-50/70">
+            <input type="text" data-field="jamDrp" data-idx="${idx}" value="${p.jamDrp ?? '0 jam 0 menit'}" class="w-full rounded border border-sky-200 bg-white px-1.5 py-1 text-[11px] font-medium" />
+          </td>
+          <td class="p-2 border-r border-sky-100">
+            <input type="text" data-field="jamVerval" data-idx="${idx}" value="${p.jamVerval ?? '0 jam 0 menit'}" class="w-full rounded border border-sky-200 px-1.5 py-1 text-[11px] font-medium" />
+          </td>
+          <td class="p-2 border-r border-sky-100 text-center ${jamKurangCellClass}">${Number(m.Z.toFixed(2))}</td>
+          <td class="p-2 border-r border-sky-100">
+            <input type="text" data-field="jenisCuti" data-idx="${idx}" value="${p.jenisCuti ?? ''}" placeholder="-" class="w-full rounded border border-sky-200 px-1.5 py-1 text-[11px]" />
+          </td>
+          <td class="p-2 border-r border-sky-100 text-center">
+            <input type="number" data-field="hariCuti" data-idx="${idx}" value="${p.hariCuti ?? 0}" min="0" max="31" class="w-13 text-center rounded border border-sky-200 px-1 py-1" />
+          </td>
+          <td class="p-2 border-r border-sky-100">
+            <span class="inline-block px-2 py-1 rounded-md border text-[11px] font-bold ${badgeColor}">
+              ${m.rekomendasi || '-'}
+            </span>
+          </td>
+          <td class="p-2 border-r border-sky-100">
+            <textarea rows="2" data-field="keteranganManual" data-idx="${idx}" class="w-full rounded border border-sky-200 px-1.5 py-1 text-[11px] text-slate-700 leading-snug">${p.keteranganManual ?? ''}</textarea>
+          </td>
+          <td class="p-2 text-center">
+            <button type="button" data-delete-idx="${idx}" title="Hapus baris ini" class="px-2 py-1 rounded text-rose-600 hover:bg-rose-50 font-bold cursor-pointer">
+              ×
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll('input, select, textarea').forEach((el) => {
+        el.addEventListener('change', (e) => {
+          const idx = Number(e.target.dataset.idx);
+          const field = e.target.dataset.field;
+          const person = state.personnel[idx];
+          if (!person) return;
+
+          if (['hkDrp', 'klDrp', 'klVerval', 'hariSt', 'aktDrp', 'aktVerval', 'hariCuti'].includes(field)) {
+            const val = e.target.value === '' ? '' : Number(e.target.value) || 0;
+            person[field] = val;
+            if (field === 'klDrp') person.klVerval = Number(val) || 0;
+            if (field === 'aktDrp') person.aktVerval = Number(val) || 0;
+            if (!person.isKeteranganEditedManually) {
+              person.keteranganManual = generateAutoKeterangan(person, state.bulan, state.tahun, state.liburNasionalStr);
+            }
+          } else if (field === 'noSk') {
+            const num = Number(e.target.value);
+            person.noSk = !isNaN(num) && String(e.target.value).trim() !== '' ? num : e.target.value.trim();
+          } else if (field === 'keteranganManual') {
+            person.keteranganManual = e.target.value;
+            person.isKeteranganEditedManually = true;
+          } else if (field === 'nama') {
+            person[field] = sanitizeNamaOnly(e.target.value);
+          } else {
+            person[field] = e.target.value;
+            if (field === 'jamDrp') person.jamVerval = e.target.value;
+            if (!person.isKeteranganEditedManually) {
+              person.keteranganManual = generateAutoKeterangan(person, state.bulan, state.tahun, state.liburNasionalStr);
+            }
+          }
+          saveState();
+          renderTable();
+          renderStats();
+          renderCekHkSelector();
+        });
+      });
+
+      tbody.querySelectorAll('button[data-delete-idx]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const idx = Number(e.currentTarget.dataset.deleteIdx);
+          state.personnel.splice(idx, 1);
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function renderStats() {
+      const total = state.personnel.length;
+      const pdCount = state.personnel.filter((p) => (p.posisi || '').toUpperCase() === 'PD').length;
+      const pldCount = state.personnel.filter((p) => (p.posisi || '').toUpperCase() === 'PLD').length;
+      let penuh = 0;
+      let sebagian = 0;
+      let cutiOrKurang = 0;
+
+      state.personnel.forEach((p) => {
+        const m = computeRowMetrics(p, state.hkEfektif);
+        if (m.rekomendasi.startsWith('1.')) penuh++;
+        else if (m.rekomendasi.startsWith('2.')) sebagian++;
+        if ((Number(p.hariCuti) || 0) > 0 || m.isHkKurang || m.isKlKurang || m.isJamKurang) {
+          cutiOrKurang++;
+        }
+      });
+
+      document.getElementById('statTotalPersonel').textContent = total;
+      document.getElementById('statRoleBreakdown').textContent = `${pdCount} PD • ${pldCount} PLD`;
+      document.getElementById('statDibayarPenuh').textContent = penuh;
+      document.getElementById('statDibayarSebagian').textContent = sebagian;
+      document.getElementById('statCutiOrKurang').textContent = cutiOrKurang;
+    }
+
+    function renderCekHkSelector() {
+      const sel = document.getElementById('selectCekHkPerson');
+      const currentVal = sel.value;
+      sel.innerHTML = '';
+
+      if (state.personnel.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = '-- Belum ada personel --';
+        sel.appendChild(opt);
+        return;
+      }
+
+      state.personnel.forEach((p, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `${idx + 1}. ${sanitizeNamaOnly(p.nama)} (${p.posisi})`;
+        sel.appendChild(opt);
+      });
+      if (currentVal !== '' && Number(currentVal) < state.personnel.length) {
+        sel.value = currentVal;
+      } else {
+        sel.value = '0';
+      }
+    }
+
+    function renderCekHkPreview() {
+      const container = document.getElementById('cekHkPreviewContainer');
+      if (state.personnel.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-400">Unggah file PDF DRP terlebih dahulu untuk melihat matriks harian.</p>';
+        return;
+      }
+
+      const idx = Number(document.getElementById('selectCekHkPerson').value) || 0;
+      const person = state.personnel[idx];
+      if (!person) {
+        container.innerHTML = '<p class="text-xs text-slate-400">Tidak ada data personel.</p>';
+        return;
+      }
+
+      const workInfo = calculateWorkingDaysInfo(state.bulan, state.tahun, state.liburNasionalStr);
+      const saturdaySet = new Set(workInfo.saturdays);
+      const sundaySet = new Set(workInfo.sundays);
+      const holidaySet = workInfo.holidaySet;
+
+      const dailyMap = person.dailyMap || {};
+      let sumAkt = 0;
+      let cntAkt = 0;
+      let sumKunlap = 0;
+      let cntKunlap = 0;
+
+      const dayHeaders = [];
+      const aktCells = [];
+      const kunlapCells = [];
+      const totalCells = [];
+
+      for (let d = 1; d <= 31; d++) {
+        const isSat = d <= workInfo.daysInMonth && saturdaySet.has(d);
+        const isSunOrHol = d <= workInfo.daysInMonth && (sundaySet.has(d) || holidaySet.has(d));
+        const entry = dailyMap[d] || {};
+        const a = Number(entry.akt) || 0;
+        const k = Number(entry.kunlap) || 0;
+        if (a > 0) { sumAkt += a; cntAkt++; }
+        if (k > 0) { sumKunlap += k; cntKunlap++; }
+        const tot = a + k;
+
+        const headerBg = d > workInfo.daysInMonth
+          ? 'bg-slate-200 text-slate-400'
+          : isSunOrHol
+          ? 'bg-rose-200 text-rose-900'
+          : isSat
+          ? 'bg-amber-200 text-amber-900'
+          : 'bg-sky-100/80 text-sky-950';
+
+        const cellOffBg = d > workInfo.daysInMonth
+          ? 'bg-slate-100'
+          : isSunOrHol
+          ? 'bg-rose-100/70'
+          : isSat
+          ? 'bg-amber-100/70'
+          : '';
+
+        dayHeaders.push(`<th class="p-1.5 border border-sky-200 text-center w-8 ${headerBg}">${d}</th>`);
+        aktCells.push(`<td class="p-1.5 border border-sky-200 text-center ${a > 0 ? 'font-bold text-sky-700 bg-sky-50/70' : cellOffBg || 'text-slate-300'}">${a > 0 ? a : ''}</td>`);
+        kunlapCells.push(`<td class="p-1.5 border border-sky-200 text-center ${k > 0 ? 'font-bold text-sky-900 bg-sky-100/60' : cellOffBg || 'text-slate-300'}">${k > 0 ? k : ''}</td>`);
+        totalCells.push(`<td class="p-1.5 border border-sky-200 text-center font-semibold ${tot > 0 ? 'text-slate-800' : cellOffBg || 'text-slate-300'}">${tot > 0 ? tot : ''}</td>`);
+      }
+
+      container.innerHTML = `
+        <table class="w-full border-collapse text-[11px]">
+          <thead>
+            <tr>
+              <th class="p-1.5 border border-sky-200 text-left bg-sky-100/80 text-sky-950 min-w-[120px]">Tanggal (${state.bulan.slice(0,3)} ${state.tahun})</th>
+              ${dayHeaders.join('')}
+              <th class="p-1.5 border border-sky-200 text-center bg-sky-200/70 text-sky-950 min-w-[60px]">Jmlh Jam</th>
+              <th class="p-1.5 border border-sky-200 text-center bg-sky-200/70 text-sky-950 min-w-[60px]">Jmlh Hari</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="p-1.5 border border-sky-200 font-semibold text-slate-700">Aktifitas (jam)</td>
+              ${aktCells.join('')}
+              <td class="p-1.5 border border-sky-200 text-center font-bold bg-sky-50/50">${sumAkt}</td>
+              <td class="p-1.5 border border-sky-200 text-center font-bold bg-sky-50/50">${cntAkt}</td>
+            </tr>
+            <tr>
+              <td class="p-1.5 border border-sky-200 font-semibold text-slate-700">Kunlap (jam)</td>
+              ${kunlapCells.join('')}
+              <td class="p-1.5 border border-sky-200 text-center font-bold bg-sky-50/50">${sumKunlap}</td>
+              <td class="p-1.5 border border-sky-200 text-center font-bold bg-sky-50/50">${cntKunlap}</td>
+            </tr>
+            <tr class="bg-sky-50/60">
+              <td class="p-1.5 border border-sky-200 font-bold text-sky-950">Total Jam / Hari</td>
+              ${totalCells.join('')}
+              <td class="p-1.5 border border-sky-200 text-center font-extrabold text-sky-950">${sumAkt + sumKunlap}</td>
+              <td class="p-1.5 border border-sky-200 text-center font-extrabold text-sky-950">${cntAkt + cntKunlap}</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function extractPdfText(file) {
+      if (!window.pdfjsLib) {
+        throw new Error('Pustaka PDF.js gagal dimuat. Pastikan koneksi internet aktif lalu muat ulang halaman.');
+      }
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = '';
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const content = await page.getTextContent();
+        const linesMap = new Map();
+        for (const item of content.items) {
+          if (!item.str || !item.str.trim()) continue;
+          const y = Math.round(item.transform[5] / 3) * 3;
+          if (!linesMap.has(y)) linesMap.set(y, []);
+          linesMap.get(y).push({ x: item.transform[4], str: item.str.trim() });
+        }
+        const sortedYs = Array.from(linesMap.keys()).sort((a, b) => b - a);
+        const pageLines = sortedYs.map((y) =>
+          linesMap.get(y).sort((a, b) => a.x - b.x).map((it) => it.str).join(' ')
+        );
+        fullText += pageLines.join('\n') + '\n';
+      }
+      return fullText;
+    }
+
+    function parseKemendesaDrpText(rawText, fallbackFileName = '') {
+      const text = rawText.replace(/\r/g, '\n');
+
+      const namaMatch = text.match(/Nama:\s*([^\n]+)/i);
+      const nikMatch = text.match(/NIK:\s*(\d{10,20})/i);
+      const posisiMatch = text.match(/Posisi:\s*(PD|PLD|TAPM[^\n]*)/i);
+      const jabatanMatch = text.match(/Jabatan:\s*([^\n]+)/i);
+      const kabMatch = text.match(/Kabupaten\/Kota:\s*([^\n]+)/i);
+      const kecMatch = text.match(/Kecamatan:\s*([^\n]+)/i);
+      const periodeMatch = text.match(/Periode:\s*([A-Za-z]+)\s+(\d{4})/i);
+
+      const fallbackName = fallbackFileName.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim();
+      const nama = sanitizeNamaOnly(namaMatch ? namaMatch[1].trim() : fallbackName || 'TANPA NAMA');
+      const nik = nikMatch ? nikMatch[1].trim() : '';
+      const posisi = normalizePosisiValue(posisiMatch ? posisiMatch[1].trim() : 'PD');
+      const jabatan = jabatanMatch ? jabatanMatch[1].trim() : '';
+      const lokasi = kabMatch ? kabMatch[1].trim().toUpperCase() : 'BARITO KUALA';
+      const kecamatanDrp = kecMatch ? kecMatch[1].trim() : '';
+
+      const idxAkt = text.search(/DAFTAR\s+LAPORAN\s+AKTIVITAS/i);
+      const idxKunlap = text.search(/DAFTAR\s+LAPORAN\s+KUNJUNGAN\s+LAPANGAN/i);
+      const idxCuti = text.search(/DATA\s+CUTI\/IZIN/i);
+
+      const aktSection =
+        idxAkt >= 0
+          ? text.slice(idxAkt, idxKunlap > idxAkt ? idxKunlap : idxCuti > idxAkt ? idxCuti : undefined)
+          : '';
+      const kunlapSection =
+        idxKunlap >= 0
+          ? text.slice(idxKunlap, idxCuti > idxKunlap ? idxCuti : undefined)
+          : '';
+      const cutiSection = idxCuti >= 0 ? text.slice(idxCuti) : '';
+
+      const rowRegex = /(\d+)\s+(\d{2}\/\d{2}\/\d{2,4})\s+(\d{1,2}[.:]\d{2}\s*-\s*\d{1,2}[.:]\d{2})\s+(\d+)\s*Jam,?\s*(\d+)\s*Menit/gi;
+
+      const aktItems = [];
+      let mAkt;
+      while ((mAkt = rowRegex.exec(aktSection)) !== null) {
+        aktItems.push({
+          tanggal: mAkt[2],
+          jam: parseInt(mAkt[4], 10) || 0,
+          menit: parseInt(mAkt[5], 10) || 0
+        });
+      }
+
+      rowRegex.lastIndex = 0;
+      const kunlapItems = [];
+      let mKun;
+      while ((mKun = rowRegex.exec(kunlapSection)) !== null) {
+        kunlapItems.push({
+          tanggal: mKun[2],
+          jam: parseInt(mKun[4], 10) || 0,
+          menit: parseInt(mKun[5], 10) || 0
+        });
+      }
+
+      const uniqueDatesSet = new Set();
+      const dailyMap = {};
+
+      const registerItem = (item, type) => {
+        const parts = item.tanggal.split('/');
+        const dayNum = parseInt(parts[0], 10);
+        if (dayNum >= 1 && dayNum <= 31) {
+          uniqueDatesSet.add(dayNum);
+          if (!dailyMap[dayNum]) dailyMap[dayNum] = { akt: 0, kunlap: 0 };
+          const durJam = item.jam + item.menit / 60;
+          if (type === 'akt') dailyMap[dayNum].akt += durJam;
+          else dailyMap[dayNum].kunlap += durJam;
+        }
+      };
+
+      aktItems.forEach((it) => registerItem(it, 'akt'));
+      kunlapItems.forEach((it) => registerItem(it, 'kunlap'));
+
+      let totalJam = 0;
+      let totalMenit = 0;
+      [...aktItems, ...kunlapItems].forEach((it) => {
+        totalJam += it.jam;
+        totalMenit += it.menit;
+      });
+      totalJam += Math.floor(totalMenit / 60);
+      totalMenit = totalMenit % 60;
+
+      if (aktItems.length === 0 && kunlapItems.length === 0) {
+        const ringkasJam = text.match(/(\d+)\s*jam\s*(\d+)\s*menit/i);
+        if (ringkasJam) {
+          totalJam = parseInt(ringkasJam[1], 10);
+          totalMenit = parseInt(ringkasJam[2], 10);
+        }
+      }
+
+      const hkDrp = uniqueDatesSet.size;
+      const klDrp = kunlapItems.length;
+      const aktDrp = aktItems.length;
+      const jamFormatted = `${totalJam} jam ${totalMenit} menit`;
+
+      let jenisCuti = '';
+      let hariCuti = 0;
+      let periodeCutiStr = '';
+      if (cutiSection) {
+        const cutiMatch = cutiSection.match(
+          /1\s+\d{2}\/\d{2}\/\d{2,4}\s+([A-Za-z\s]+?)\s+(\d{1,2}\s+[A-Za-z]+\s+\d{4}\s+s\/d\s+\d{1,2}\s+[A-Za-z]+\s+\d{4})\s+\d{2}\/\d{2}\/\d{2,4}\s+(\d+)\s*Hari/i
+        );
+        if (cutiMatch) {
+          jenisCuti = cutiMatch[1].trim();
+          periodeCutiStr = cutiMatch[2].trim();
+          hariCuti = parseInt(cutiMatch[3], 10) || 0;
+        } else {
+          const jenisOnly = cutiSection.match(/(Cuti\s+Tahunan|Cuti\s+Sakit|Izin)/i);
+          const hariOnly = cutiSection.match(/(\d+)\s*Hari/i);
+          if (jenisOnly) jenisCuti = jenisOnly[1].trim();
+          if (hariOnly) hariCuti = parseInt(hariOnly[1], 10) || 0;
+        }
+      }
+
+      const bulanLabel = periodeMatch ? periodeMatch[1].toUpperCase() : state.bulan;
+      const tahunLabel = periodeMatch ? Number(periodeMatch[2]) : state.tahun;
+
+      return {
+        nama,
+        nik,
+        posisi,
+        jabatan,
+        lokasi,
+        kecamatanDrp,
+        bulan: bulanLabel,
+        tahun: tahunLabel,
+        hkDrp,
+        klDrp,
+        aktDrp,
+        jamFormatted,
+        jenisCuti,
+        hariCuti,
+        periodeCutiStr,
+        dailyMap
+      };
+    }
+
+    function findExistingPersonnelIndex(parsed) {
+      if (parsed.nik) {
+        const byNik = state.personnel.findIndex((p) => (p.nik || '').trim() === parsed.nik.trim());
+        if (byNik >= 0) return byNik;
+      }
+      if (parsed.nama) {
+        const cleanParsed = normalizeNameForMatch(parsed.nama);
+        const byName = state.personnel.findIndex((p) => normalizeNameForMatch(p.nama) === cleanParsed);
+        if (byName >= 0) return byName;
+      }
+      return -1;
+    }
+
+    async function handlePdfFiles(fileList) {
+      const files = Array.from(fileList).filter(
+        (f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
+      );
+      if (files.length === 0) {
+        alert('Pilih file dengan format .pdf');
+        return;
+      }
+
+      const statusBadge = document.getElementById('parseStatusBadge');
+      const logDiv = document.getElementById('uploadedFilesLog');
+      statusBadge.textContent = `Memproses ${files.length} file PDF...`;
+      statusBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+      logDiv.innerHTML = '';
+
+      let loadedCount = 0;
+
+      for (const file of files) {
+        try {
+          const text = await extractPdfText(file);
+          const parsed = parseKemendesaDrpText(text, file.name);
+
+          if (parsed.kecamatanDrp) {
+            const matchedKec = KECAMATAN_OPTIONS.find(
+              (k) => k.toLowerCase() === parsed.kecamatanDrp.toLowerCase()
+            );
+            if (matchedKec) {
+              state.kecamatan = matchedKec;
+            }
+          }
+
+          if (parsed.bulan && BULAN_MAP[parsed.bulan]) {
+            if (state.bulan !== parsed.bulan || state.tahun !== parsed.tahun) {
+              state.bulan = parsed.bulan;
+              state.tahun = parsed.tahun;
+              state.liburNasionalStr = getDefaultHolidaysStr(state.bulan, state.tahun);
+              const hkCalc = calculateWorkingDaysInfo(state.bulan, state.tahun, state.liburNasionalStr);
+              state.hkEfektif = hkCalc.workingDays.length;
+            }
+          }
+
+          const existingIdx = findExistingPersonnelIndex(parsed);
+          const personRecord = {
+            id: existingIdx >= 0 ? state.personnel[existingIdx].id : 'p-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            noSk: existingIdx >= 0 ? state.personnel[existingIdx].noSk : '',
+            nama: parsed.nama,
+            nik: parsed.nik,
+            lokasi: parsed.lokasi || 'BARITO KUALA',
+            posisi: parsed.posisi || 'PD',
+            jabatan: parsed.jabatan || (existingIdx >= 0 ? state.personnel[existingIdx].jabatan : ''),
+            hkDrp: parsed.hkDrp,
+            klDrp: parsed.klDrp,
+            klVerval: parsed.klDrp,
+            adaSt: existingIdx >= 0 ? state.personnel[existingIdx].adaSt : 'N',
+            hariSt: existingIdx >= 0 ? state.personnel[existingIdx].hariSt : 0,
+            aktDrp: parsed.aktDrp,
+            aktVerval: parsed.aktDrp,
+            jamDrp: parsed.jamFormatted,
+            jamVerval: parsed.jamFormatted,
+            jenisCuti: parsed.hariCuti > 0 ? parsed.jenisCuti : '',
+            hariCuti: parsed.hariCuti > 0 ? parsed.hariCuti : 0,
+            periodeCutiStr: parsed.periodeCutiStr || '',
+            keteranganManual: '',
+            isKeteranganEditedManually: false,
+            alasanNonaktif: '',
+            tglNonaktif: '',
+            dailyMap: parsed.dailyMap
+          };
+
+          const matchedSk = applyMasterSkToRecord(personRecord, true);
+
+          personRecord.keteranganManual = generateAutoKeterangan(
+            personRecord,
+            state.bulan,
+            state.tahun,
+            state.liburNasionalStr
+          );
+
+          if (existingIdx >= 0) {
+            state.personnel[existingIdx] = personRecord;
+          } else {
+            state.personnel.push(personRecord);
+          }
+
+          loadedCount++;
+
+          const chip = document.createElement('span');
+          chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 font-medium';
+          const skLabel = personRecord.noSk !== '' ? `No SK: ${personRecord.noSk}` : (matchedSk ? 'SK Cocok' : 'No SK Kosong');
+          chip.textContent = `${file.name} -> ${personRecord.nama} (${skLabel} • ${parsed.hkDrp} HK • ${parsed.jamFormatted})`;
+          logDiv.appendChild(chip);
+        } catch (err) {
+          console.error(err);
+          const chip = document.createElement('span');
+          chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 border border-rose-200 font-medium';
+          chip.textContent = `${file.name} -> Gagal dibaca: ${err.message}`;
+          logDiv.appendChild(chip);
+        }
+      }
+
+      refreshAllAutoKeterangan();
+      saveState();
+      renderAll();
+
+      statusBadge.textContent = `Berhasil memuat ${loadedCount}/${files.length} PDF ke tabel`;
+      statusBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800';
+    }
+
+    async function exportToExcel() {
+      if (!window.ExcelJS) {
+        alert('Pustaka ExcelJS gagal dimuat. Pastikan koneksi internet aktif lalu muat ulang halaman.');
+        return;
+      }
+
+      if (state.personnel.length === 0) {
+        alert('Tabel masih kosong. Unggah minimal 1 file PDF DRP terlebih dahulu sebelum mencetak Excel.');
+        return;
+      }
+
+      const wb = new ExcelJS.Workbook();
+      wb.creator = 'Si-RekomTPP Barito Kuala';
+      wb.created = new Date();
+
+      const thinBorder = {
+        top: { style: 'thin', color: { argb: 'FF7F7F7F' } },
+        bottom: { style: 'thin', color: { argb: 'FF7F7F7F' } },
+        left: { style: 'thin', color: { argb: 'FF7F7F7F' } },
+        right: { style: 'thin', color: { argb: 'FF7F7F7F' } }
+      };
+
+      const FILL_HEADER_GRAY = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD9D9D9' } };
+      const FILL_HEADER_BLUE = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFBDD7EE' } };
+      const FILL_HEADER_PEACH = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFCE4D6' } };
+      const FILL_HEADER_MINT = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2EFDA' } };
+      const FILL_NUM_REF = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8CBAD' } };
+      const FILL_NUM_VERVAL = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF60F472' } };
+      const FILL_DATA_GREEN = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2EFDA' } };
+      const FILL_ALERT_RED = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFC7CE' } };
+      const FONT_ALERT_RED = { bold: true, size: 9.5, color: { argb: 'FF9C0006' } };
+
+      const wsRekom = wb.addWorksheet('Form Rekom Gaji (pake)', {
+        views: [{ showGridLines: true }]
+      });
+
+      const titleText = 'REKOMENDASI PEMBAYARAN HONORARIUM DAN BIAYA OPERASIONAL TPP';
+      const subTitleText = `KECAMATAN ${state.kecamatan.toUpperCase()}, BULAN ${state.bulan.toUpperCase()} ${state.tahun}`;
+
+      wsRekom.mergeCells('B2:AE2');
+      wsRekom.getCell('B2').value = titleText;
+      wsRekom.getCell('B2').font = { bold: true, size: 13, color: { argb: 'FF000000' } };
+      wsRekom.getCell('B2').alignment = { horizontal: 'center', vertical: 'middle' };
+
+      wsRekom.mergeCells('B3:AE3');
+      wsRekom.getCell('B3').value = subTitleText;
+      wsRekom.getCell('B3').font = { bold: true, size: 11, color: { argb: 'FF000000' } };
+      wsRekom.getCell('B3').alignment = { horizontal: 'center', vertical: 'middle' };
+
+      wsRekom.mergeCells('E4:G4');
+      wsRekom.getCell('E4').value = 'JUMLAH HARI KERJA BULAN INI :';
+      wsRekom.getCell('E4').font = { bold: true, size: 10, color: { argb: 'FF000000' } };
+      wsRekom.getCell('E4').alignment = { horizontal: 'right', vertical: 'middle' };
+      ['E4', 'F4', 'G4'].forEach((addr) => {
+        wsRekom.getCell(addr).fill = FILL_HEADER_BLUE;
+        wsRekom.getCell(addr).border = thinBorder;
+      });
+
+      wsRekom.getCell('H4').value = Number(state.hkEfektif) || 21;
+      wsRekom.getCell('H4').font = { bold: true, size: 11, color: { argb: 'FF000000' } };
+      wsRekom.getCell('H4').alignment = { horizontal: 'center', vertical: 'middle' };
+      wsRekom.getCell('H4').fill = FILL_DATA_GREEN;
+      wsRekom.getCell('H4').border = thinBorder;
+
+      const headersRow5 = {
+        B: 'Nomor Urut',
+        C: 'Nomor Urut Sesuai SK',
+        D: 'Nama sesuai SK',
+        E: 'NIK',
+        F: 'Lokasi Tugas (Sesuai SK)',
+        G: 'Posisi',
+        H: 'Jumlah Hari Kerja Efektif di Bulan Berjalan\n( Hari )',
+        I: 'Jumlah Hari Kerja Sesuai DRP\n(Hari)',
+        J: 'Kunjungan Lapangan',
+        Q: 'Aktivitas Biasa',
+        S: 'Total Hari Kerja Hasil Verval\n(Hari)',
+        T: 'Jumlah Kekurangan Hari Kerja Hasil Verval\n(Hari)',
+        U: 'Jam Kerja',
+        AB: 'Cuti/Izin',
+        AD: 'Rekomendasi:\n1. Dibayar Penuh\n2. Dibayar Sebagian\n3. Dibayar Honornya Saja\n4. Tidak Dibayar',
+        AE: 'Keterangan',
+        AF: 'Alasan Nonaktif',
+        AG: 'Tgl Nonaktif'
+      };
+
+      const headersRow6 = {
+        J: 'Jumlah Hari Sesuai DRP\n( Hari )',
+        K: 'Jumlah Hari Hasil Verval\n( Hari )',
+        L: 'Surat Tugas/Undangan',
+        M: 'Jlh Hari Sesuai ST/Undangan',
+        N: 'Minimal Hari yang Harus Terpenuhi (Hari)',
+        O: 'Dummy',
+        P: 'Jumlah Kekurangan Hari Hasil Verval\n( Hari )',
+        Q: 'Jumlah Hari Sesuai DRP\n( Hari )',
+        R: 'Jumlah Hari Hasil Verval\n( Hari )',
+        U: 'Jumlah Sesuai DRP\n( …. Jam, ….. Menit)',
+        W: 'Jumlah Hasil Verval\n( …. Jam, ….. Menit)',
+        Y: 'Dummy',
+        Z: 'Jumlah Kekurangan Hasil Verval\n(Jam)',
+        AA: 'Dummy',
+        AB: 'Jenis Cuti/Izin',
+        AC: 'Jumlah Hari\n(Hari)'
+      };
+
+      Object.entries(headersRow5).forEach(([col, val]) => {
+        wsRekom.getCell(`${col}5`).value = val;
+      });
+      Object.entries(headersRow6).forEach(([col, val]) => {
+        wsRekom.getCell(`${col}6`).value = val;
+      });
+
+      const merges = [
+        'B5:B6', 'C5:C6', 'D5:D6', 'E5:E6', 'F5:F6', 'G5:G6', 'H5:H6', 'I5:I6',
+        'J5:P5', 'Q5:R5', 'S5:S6', 'T5:T6', 'U5:Z5', 'U6:V6', 'W6:X6',
+        'AB5:AC5', 'AD5:AD6', 'AE5:AE6', 'AF5:AF6', 'AG5:AG6'
+      ];
+      merges.forEach((rng) => wsRekom.mergeCells(rng));
+
+      for (let r = 5; r <= 6; r++) {
+        for (let c = 2; c <= 33; c++) {
+          const cell = wsRekom.getCell(r, c);
+          cell.font = { bold: true, size: 9, color: { argb: 'FF000000' } };
+          cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          cell.border = thinBorder;
+
+          if (c === 8 || c === 9 || (r === 6 && (c === 10 || c === 17 || c === 21 || c === 22))) {
+            cell.fill = FILL_HEADER_BLUE;
+          } else if (c >= 10 && c <= 16) {
+            cell.fill = FILL_HEADER_PEACH;
+          } else if ((c === 17 || c === 18) || c === 31) {
+            cell.fill = FILL_HEADER_MINT;
+          } else {
+            cell.fill = FILL_HEADER_GRAY;
+          }
+        }
+      }
+      wsRekom.getRow(5).height = 34;
+      wsRekom.getRow(6).height = 30;
+
+      const row7Labels = {
+        B: 1, C: 2, D: 3, E: 4, F: 5, G: 6, H: 7, I: 8,
+        J: 9, K: 10, L: '11a', M: '11b', N: 12, P: 13,
+        Q: 14, R: 15, S: 16, T: 17, U: '18a', V: '18b',
+        W: '19a', X: '19b', Z: 20, AB: 21, AC: 22, AD: 23,
+        AE: 24, AF: 25, AG: 26
+      };
+      for (let c = 2; c <= 33; c++) {
+        const colLetter = getExcelCol(c);
+        const cell = wsRekom.getCell(7, c);
+        if (row7Labels[colLetter] !== undefined) {
+          cell.value = row7Labels[colLetter];
+        }
+        cell.font = { bold: true, size: 8.5, color: { argb: 'FF000000' } };
+        cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        cell.border = thinBorder;
+
+        if ([11, 18, 23, 31].includes(c)) {
+          cell.fill = FILL_NUM_VERVAL;
+        } else if ([8, 9, 10, 17, 21].includes(c)) {
+          cell.fill = FILL_NUM_REF;
+        } else {
+          cell.fill = FILL_HEADER_GRAY;
+        }
+      }
+      wsRekom.getRow(7).height = 18;
+
+      ['O', 'V', 'X', 'Y', 'AA'].forEach((col) => {
+        wsRekom.getColumn(col).hidden = true;
+      });
+
+      const dataStartRow = 8;
+      const greenInputCols = [4, 5, 8, 9, 10, 11, 17, 18, 21, 23, 28, 29, 31];
+
+      state.personnel.forEach((p, idx) => {
+        const r = dataStartRow + idx;
+        const cleanNama = sanitizeNamaOnly(p.nama);
+        const metrics = computeRowMetrics(p, state.hkEfektif);
+
+        const rawNoSk = p.noSk !== '' && p.noSk !== null && p.noSk !== undefined ? p.noSk : '';
+        const parsedNumSk = Number(rawNoSk);
+        const finalNoSk = rawNoSk === '' ? null : (!isNaN(parsedNumSk) ? parsedNumSk : String(rawNoSk));
+
+        wsRekom.getCell(`B${r}`).value = idx + 1;
+        wsRekom.getCell(`C${r}`).value = finalNoSk;
+        wsRekom.getCell(`D${r}`).value = cleanNama;
+        wsRekom.getCell(`E${r}`).value = String(p.nik || '');
+        wsRekom.getCell(`F${r}`).value = p.lokasi || 'BARITO KUALA';
+        wsRekom.getCell(`G${r}`).value = p.posisi || 'PD';
+        wsRekom.getCell(`H${r}`).value = idx === 0 ? { formula: 'H4' } : { formula: `H${r - 1}` };
+        wsRekom.getCell(`I${r}`).value = Number(p.hkDrp) || 0;
+        wsRekom.getCell(`J${r}`).value = Number(p.klDrp) || 0;
+        wsRekom.getCell(`K${r}`).value = Number(p.klVerval) || 0;
+        wsRekom.getCell(`L${r}`).value = (p.adaSt || 'N').toUpperCase();
+        wsRekom.getCell(`M${r}`).value = Number(p.hariSt) || null;
+
+        wsRekom.getCell(`N${r}`).value = {
+          formula: `IF(AND(G${r}="TAPM Kab/Kota",L${r}="N"),10,IF(AND(G${r}="TAPM Kab/Kota",L${r}="Y"),MAX(5,10-M${r}),IF(AND(G${r}="PD",L${r}="N"),15,IF(AND(G${r}="PD",L${r}="Y"),MAX(7,15-M${r}),IF(AND(G${r}="PLD",L${r}="N"),15,IF(AND(G${r}="PLD",L${r}="Y"),MAX(7,15-M${r}),15))))))`
+        };
+
+        wsRekom.getCell(`P${r}`).value = { formula: `MAX(0,N${r}-K${r})` };
+        wsRekom.getCell(`Q${r}`).value = Number(p.aktDrp) || 0;
+        wsRekom.getCell(`R${r}`).value = Number(p.aktVerval) || 0;
+        wsRekom.getCell(`S${r}`).value = { formula: `I${r}-(J${r}-K${r})-(Q${r}-R${r})` };
+        wsRekom.getCell(`T${r}`).value = { formula: `MAX(0,H${r}-S${r})` };
+
+        const jamDrpStr = p.jamDrp || '0 jam 0 menit';
+        const jamVervalStr = p.jamVerval || jamDrpStr;
+        wsRekom.getCell(`U${r}`).value = jamDrpStr;
+        wsRekom.getCell(`V${r}`).value = {
+          formula: `VALUE(LEFT(U${r},FIND(" jam ",U${r})-1))+VALUE(MID(U${r},FIND(" jam ",U${r})+5,FIND(" menit",U${r})-FIND(" jam ",U${r})-5))/60`
+        };
+        wsRekom.getCell(`W${r}`).value = jamVervalStr;
+        wsRekom.getCell(`X${r}`).value = {
+          formula: `VALUE(LEFT(W${r},FIND(" jam ",W${r})-1))+VALUE(MID(W${r},FIND(" jam ",W${r})+5,FIND(" menit",W${r})-FIND(" jam ",W${r})-5))/60`
+        };
+        wsRekom.getCell(`Y${r}`).value = { formula: `V${r}-X${r}` };
+        wsRekom.getCell(`Z${r}`).value = { formula: `MAX(0,140-X${r})` };
+        wsRekom.getCell(`AA${r}`).value = { formula: `V${r}-Z${r}` };
+
+        wsRekom.getCell(`AB${r}`).value = p.jenisCuti || null;
+        wsRekom.getCell(`AC${r}`).value = Number(p.hariCuti) > 0 ? Number(p.hariCuti) : null;
+
+        wsRekom.getCell(`AD${r}`).value = {
+          formula: `IF(OR(S${r}<5,X${r}<40),"4. Tidak Dibayar",IF(AND(S${r}>=H${r},X${r}>=140,K${r}>=N${r}),"1. Dibayar Penuh",IF(AND(S${r}>=5,S${r}<=13,X${r}>=40),"3. Dibayar Honornya Saja",IF(OR(AND(S${r}>13,S${r}<H${r}),K${r}<N${r},X${r}<140),"2. Dibayar Sebagian",""))))`
+        };
+        const ketWithJabatan = p.jabatan
+          ? `${p.keteranganManual || ''} [Jabatan: ${p.jabatan}]`.trim()
+          : (p.keteranganManual || '');
+        wsRekom.getCell(`AE${r}`).value = ketWithJabatan;
+        wsRekom.getCell(`AF${r}`).value = p.alasanNonaktif || null;
+        wsRekom.getCell(`AG${r}`).value = p.tglNonaktif || null;
+
+        for (let c = 2; c <= 33; c++) {
+          const cell = wsRekom.getCell(r, c);
+          cell.font = { size: 9.5, color: { argb: 'FF000000' } };
+          cell.alignment = {
+            vertical: 'middle',
+            horizontal: c === 4 || c === 31 ? 'left' : 'center',
+            wrapText: c === 30 || c === 31
+          };
+          cell.border = thinBorder;
+
+          if (greenInputCols.includes(c)) {
+            cell.fill = FILL_DATA_GREEN;
+          }
+        }
+
+        if (metrics.isKlKurang) {
+          wsRekom.getCell(`P${r}`).fill = FILL_ALERT_RED;
+          wsRekom.getCell(`P${r}`).font = FONT_ALERT_RED;
+        }
+
+        if (metrics.isHkKurang) {
+          wsRekom.getCell(`T${r}`).fill = FILL_ALERT_RED;
+          wsRekom.getCell(`T${r}`).font = FONT_ALERT_RED;
+        }
+
+        if (metrics.isJamKurang) {
+          wsRekom.getCell(`Z${r}`).fill = FILL_ALERT_RED;
+          wsRekom.getCell(`Z${r}`).font = FONT_ALERT_RED;
+        }
+
+        const ketLen = ketWithJabatan.length;
+        wsRekom.getRow(r).height = ketLen > 90 ? 42 : ketLen > 50 ? 32 : 24;
+      });
+
+      const dataEndRow = dataStartRow + state.personnel.length - 1;
+
+      if (dataEndRow >= dataStartRow) {
+        wsRekom.addConditionalFormatting({
+          ref: `P${dataStartRow}:P${dataEndRow}`,
+          rules: [
+            {
+              type: 'expression',
+              formulae: [`K${dataStartRow}<N${dataStartRow}`],
+              style: { fill: FILL_ALERT_RED, font: FONT_ALERT_RED }
+            }
+          ]
+        });
+        wsRekom.addConditionalFormatting({
+          ref: `T${dataStartRow}:T${dataEndRow}`,
+          rules: [
+            {
+              type: 'expression',
+              formulae: [`S${dataStartRow}<H${dataStartRow}`],
+              style: { fill: FILL_ALERT_RED, font: FONT_ALERT_RED }
+            }
+          ]
+        });
+        wsRekom.addConditionalFormatting({
+          ref: `Z${dataStartRow}:Z${dataEndRow}`,
+          rules: [
+            {
+              type: 'expression',
+              formulae: [`OR(V${dataStartRow}<140,X${dataStartRow}<140)`],
+              style: { fill: FILL_ALERT_RED, font: FONT_ALERT_RED }
+            }
+          ]
+        });
+      }
+
+      const signStartRow = dataEndRow + 3;
+      wsRekom.getCell(`AG${signStartRow}`).value = 'Pendamping Desa';
+      wsRekom.getCell(`AG${signStartRow + 1}`).value = `Kecamatan ${state.kecamatan}`;
+      wsRekom.getCell(`AG${signStartRow + 3}`).value = 'Nama';
+
+      const pdList = state.personnel.filter((p) => (p.posisi || '').toUpperCase() === 'PD');
+      if (pdList.length > 0) {
+        pdList.forEach((pd, i) => {
+          wsRekom.getCell(`AG${signStartRow + 5 + i * 2}`).value = `${i + 1}. ${sanitizeNamaOnly(pd.nama)}`;
+        });
+      } else {
+        wsRekom.getCell(`AG${signStartRow + 5}`).value = '1. ....................';
+      }
+
+      const colWidths = {
+        B: 8, C: 11, D: 24, E: 20, F: 18, G: 10, H: 12, I: 12,
+        J: 12, K: 12, L: 11, M: 12, N: 12, O: 2, P: 12, Q: 12,
+        R: 12, S: 13, T: 12, U: 18, V: 2, W: 18, X: 2, Y: 2,
+        Z: 12, AA: 2, AB: 16, AC: 11, AD: 22, AE: 48, AF: 16, AG: 26
+      };
+      Object.entries(colWidths).forEach(([col, w]) => {
+        wsRekom.getColumn(col).width = w;
+      });
+
+      const wsHk = wb.addWorksheet('Cek HK', { views: [{ showGridLines: true }] });
+      wsHk.getCell('C2').value = 'Cek Input DRP Tiap Hari Kerja';
+      wsHk.getCell('C2').font = { bold: true, size: 12 };
+
+      const workInfo = calculateWorkingDaysInfo(state.bulan, state.tahun, state.liburNasionalStr);
+      const saturdaySet = new Set(workInfo.saturdays);
+      const sundaySet = new Set(workInfo.sundays);
+      const holidaySet = workInfo.holidaySet;
+
+      const FILL_SAT_YELLOW = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFF00' } };
+      const FILL_SUN_RED = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFF8989' } };
+
+      let currentHkRow = 4;
+      state.personnel.forEach((p) => {
+        const cleanNama = sanitizeNamaOnly(p.nama);
+        wsHk.getCell(`B${currentHkRow}`).value = `${cleanNama} - Bulan ${state.bulan.slice(0, 3)}. ${state.tahun}`;
+        wsHk.getCell(`B${currentHkRow}`).font = { bold: true, size: 10 };
+        wsHk.getCell(`B${currentHkRow}`).fill = FILL_DATA_GREEN;
+        wsHk.getCell(`B${currentHkRow}`).border = thinBorder;
+
+        for (let d = 1; d <= 31; d++) {
+          const colLetter = getExcelCol(2 + d);
+          const cell = wsHk.getCell(`${colLetter}${currentHkRow}`);
+          cell.value = d;
+          cell.font = { bold: true, size: 9 };
+          cell.alignment = { horizontal: 'center', vertical: 'middle' };
+          if (d <= workInfo.daysInMonth && (sundaySet.has(d) || holidaySet.has(d))) {
+            cell.fill = FILL_SUN_RED;
+          } else if (d <= workInfo.daysInMonth && saturdaySet.has(d)) {
+            cell.fill = FILL_SAT_YELLOW;
+          }
+          cell.border = thinBorder;
+        }
+        wsHk.getCell(`AH${currentHkRow}`).value = 'Jmlh Jam';
+        wsHk.getCell(`AH${currentHkRow}`).font = { bold: true, size: 9 };
+        wsHk.getCell(`AH${currentHkRow}`).border = thinBorder;
+        wsHk.getCell(`AI${currentHkRow}`).value = 'Jmlh Hari';
+        wsHk.getCell(`AI${currentHkRow}`).font = { bold: true, size: 9 };
+        wsHk.getCell(`AI${currentHkRow}`).border = thinBorder;
+
+        const aktRow = currentHkRow + 1;
+        const kunRow = currentHkRow + 2;
+        const sumRow = currentHkRow + 3;
+
+        wsHk.getCell(`B${aktRow}`).value = 'Aktifitas (jam)';
+        wsHk.getCell(`B${aktRow}`).fill = FILL_DATA_GREEN;
+        wsHk.getCell(`B${aktRow}`).border = thinBorder;
+
+        wsHk.getCell(`B${kunRow}`).value = 'Kunlap (jam)';
+        wsHk.getCell(`B${kunRow}`).fill = FILL_DATA_GREEN;
+        wsHk.getCell(`B${kunRow}`).border = thinBorder;
+
+        wsHk.getCell(`B${sumRow}`).value = 'Total Jam';
+        wsHk.getCell(`B${sumRow}`).font = { bold: true, size: 9 };
+        wsHk.getCell(`B${sumRow}`).border = thinBorder;
+
+        const dm = p.dailyMap || {};
+        for (let d = 1; d <= 31; d++) {
+          const colLetter = getExcelCol(2 + d);
+          const entry = dm[d] || {};
+          const isSunOrHol = d <= workInfo.daysInMonth && (sundaySet.has(d) || holidaySet.has(d));
+          const isSat = d <= workInfo.daysInMonth && saturdaySet.has(d);
+
+          const cAkt = wsHk.getCell(`${colLetter}${aktRow}`);
+          const cKun = wsHk.getCell(`${colLetter}${kunRow}`);
+          const cSum = wsHk.getCell(`${colLetter}${sumRow}`);
+
+          if (Number(entry.akt) > 0) cAkt.value = Number(entry.akt);
+          if (Number(entry.kunlap) > 0) cKun.value = Number(entry.kunlap);
+          cSum.value = { formula: `SUM(${colLetter}${aktRow}:${colLetter}${kunRow})` };
+          cSum.font = { bold: true, size: 9 };
+
+          [cAkt, cKun, cSum].forEach((c) => {
+            c.alignment = { horizontal: 'center', vertical: 'middle' };
+            if (isSunOrHol) {
+              c.fill = FILL_SUN_RED;
+            } else if (isSat) {
+              c.fill = FILL_SAT_YELLOW;
+            }
+            c.border = thinBorder;
+          });
+        }
+
+        wsHk.getCell(`AH${aktRow}`).value = { formula: `SUM(C${aktRow}:AG${aktRow})` };
+        wsHk.getCell(`AH${aktRow}`).border = thinBorder;
+        wsHk.getCell(`AI${aktRow}`).value = { formula: `COUNTA(C${aktRow}:AG${aktRow})` };
+        wsHk.getCell(`AI${aktRow}`).border = thinBorder;
+
+        wsHk.getCell(`AH${kunRow}`).value = { formula: `SUM(C${kunRow}:AG${kunRow})` };
+        wsHk.getCell(`AH${kunRow}`).border = thinBorder;
+        wsHk.getCell(`AI${kunRow}`).value = { formula: `COUNTA(C${kunRow}:AG${kunRow})` };
+        wsHk.getCell(`AI${kunRow}`).border = thinBorder;
+
+        wsHk.getCell(`AH${sumRow}`).value = { formula: `SUM(C${sumRow}:AG${sumRow})` };
+        wsHk.getCell(`AH${sumRow}`).font = { bold: true, size: 9 };
+        wsHk.getCell(`AH${sumRow}`).border = thinBorder;
+        wsHk.getCell(`AI${sumRow}`).value = { formula: `AI${aktRow}+AI${kunRow}` };
+        wsHk.getCell(`AI${sumRow}`).font = { bold: true, size: 9 };
+        wsHk.getCell(`AI${sumRow}`).border = thinBorder;
+
+        currentHkRow += 5;
+      });
+
+      wsHk.getColumn('B').width = 30;
+      for (let d = 1; d <= 31; d++) {
+        wsHk.getColumn(getExcelCol(2 + d)).width = 4.2;
+      }
+      wsHk.getColumn('AH').width = 11;
+      wsHk.getColumn('AI').width = 11;
+
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const bulanShort = state.bulan.slice(0, 3).charAt(0).toUpperCase() + state.bulan.slice(1, 3).toLowerCase();
+      a.href = url;
+      a.download = `Form Rekom Gaji (PD, PLD) - ${bulanShort}_${state.kecamatan.toUpperCase()}. ${state.tahun}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function getExcelCol(n) {
+      let s = '';
+      while (n > 0) {
+        const mod = (n - 1) % 26;
+        s = String.fromCharCode(65 + mod) + s;
+        n = Math.floor((n - 1) / 26);
+      }
+      return s;
+    }
+
+    // Auth Event Listeners
+    document.querySelectorAll('button[data-auth-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        switchAuthTab(btn.dataset.authTab);
+      });
+    });
+
+    document.getElementById('formLoginTab').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const idVal = document.getElementById('loginIdentifier').value.trim().toLowerCase();
+      const passVal = document.getElementById('loginPassword').value;
+
+      const foundUser = authState.users.find(
+        (u) =>
+          (String(u.nik || '').toLowerCase() === idVal ||
+            sanitizeNamaOnly(u.nama).toLowerCase() === idVal) &&
+          u.password === passVal
+      );
+
+      if (!foundUser) {
+        setAuthFeedback('NIK/Nama atau kata sandi tidak ditemukan. Silakan daftar baru atau login Admin.');
+        return;
+      }
+
+      authState.session = {
+        role: 'user',
+        nama: foundUser.nama,
+        nik: foundUser.nik,
+        posisi: foundUser.posisi,
+        jabatan: foundUser.jabatan
+      };
+      saveAuthState();
+      syncSessionVisibility();
+    });
+
+    document.getElementById('formRegisterTab').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const posisi = document.getElementById('regPosisi').value;
+      const jabatan = document.getElementById('regJabatan').value;
+      const nama = sanitizeNamaOnly(document.getElementById('regNama').value, '');
+      const nik = document.getElementById('regNik').value.trim();
+      const noSk = document.getElementById('regNoSk').value.trim();
+      const password = document.getElementById('regPassword').value;
+
+      if (!isAllowedNewRegistration(posisi, jabatan)) {
+        setAuthFeedback(
+          'Pendaftaran ditolak: khusus Koordinator Kecamatan atau Koordinator Kabupaten yang diizinkan mendaftar.'
+        );
+        return;
+      }
+
+      if (!nama || !nik) {
+        setAuthFeedback('Nama lengkap dan NIK wajib diisi.');
+        return;
+      }
+
+      const duplicate = authState.users.some(
+        (u) => String(u.nik || '').trim() === nik
+      );
+      if (duplicate) {
+        setAuthFeedback('NIK tersebut sudah terdaftar. Silakan masuk melalui Tab 1 (Login).');
+        return;
+      }
+
+      const newUser = {
+        id: 'u-' + Date.now(),
+        nama,
+        nik,
+        noSk,
+        posisi,
+        jabatan,
+        password
+      };
+      authState.users.push(newUser);
+
+      // Pastikan tidak langsung masuk aplikasi, melainkan kembali ke menu Tab 1 (Login)
+      authState.session = null;
+
+      const existingSkIdx = state.masterSk.findIndex(
+        (m) => String(m.nik || '').trim() === nik || normalizeNameForMatch(m.nama) === normalizeNameForMatch(nama)
+      );
+      const skEntry = {
+        noSk: noSk !== '' && !isNaN(Number(noSk)) ? Number(noSk) : noSk,
+        nama,
+        nik,
+        posisi,
+        jabatan
+      };
+      if (existingSkIdx >= 0) {
+        state.masterSk[existingSkIdx] = { ...state.masterSk[existingSkIdx], ...skEntry };
+      } else {
+        state.masterSk.push(skEntry);
+      }
+
+      saveAuthState();
+      saveState();
+      renderAll();
+
+      document.getElementById('formRegisterTab').reset();
+      switchAuthTab('login', true);
+      document.getElementById('loginIdentifier').value = nik;
+      setAuthFeedback('Akun anda berhasil di daftarkan, silakan masuk melalui Tab LOGIN', 'success');
+    });
+
+    document.getElementById('formAdminTab').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = document.getElementById('adminUsername').value.trim();
+      const password = document.getElementById('adminPassword').value;
+
+      if (username === authState.adminUsername && password === authState.adminPassword) {
+        authState.session = {
+          role: 'admin',
+          nama: 'Administrator',
+          nik: 'ADMIN',
+          posisi: 'Admin',
+          jabatan: 'Administrator Sistem'
+        };
+        saveAuthState();
+        syncSessionVisibility();
+      } else {
+        setAuthFeedback('Kredensial Admin tidak valid.');
+      }
+    });
+
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      authState.session = null;
+      saveAuthState();
+      switchAuthTab('login');
+      syncSessionVisibility();
+    });
+
+    document.getElementById('btnAdminLogout').addEventListener('click', () => {
+      authState.session = null;
+      saveAuthState();
+      switchAuthTab('admin');
+      syncSessionVisibility();
+    });
+
+    // Admin Password Changers
+    document.getElementById('formChangeAdminPass').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdminSession()) return;
+      const nextPass = document.getElementById('newAdminPassword').value;
+      authState.adminPassword = nextPass;
+      saveAuthState();
+      document.getElementById('newAdminPassword').value = '';
+      setAdminNotice('Password Admin berhasil diperbarui.');
+    });
+
+    document.getElementById('formChangeUserPass').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdminSession()) return;
+      const selIdxStr = document.getElementById('selectTargetUserPass').value;
+      const nextPass = document.getElementById('newUserPassword').value;
+      const idx = Number(selIdxStr);
+      if (selIdxStr === '' || !authState.users[idx]) {
+        setAdminNotice('Pilih akun pengguna terlebih dahulu.', 'error');
+        return;
+      }
+      authState.users[idx].password = nextPass;
+      saveAuthState();
+      document.getElementById('newUserPassword').value = '';
+      setAdminNotice(`Password akun "${authState.users[idx].nama}" berhasil diperbarui.`);
+    });
+
+    // Event Listeners Master SK & Import Excel (Admin Only)
+    const masterExcelInput = document.getElementById('masterExcelInput');
+    document.getElementById('btnImportMasterExcel').addEventListener('click', () => {
+      if (!isAdminSession()) return;
+      masterExcelInput.click();
+    });
+
+    masterExcelInput.addEventListener('change', async (e) => {
+      if (!isAdminSession()) return;
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const statusEl = document.getElementById('masterImportStatus');
+      try {
+        const { items, sheetName } = await parseMasterExcelFile(file);
+        if (items.length === 0) {
+          statusEl.textContent = `File "${file.name}" (sheet: ${sheetName}) tidak memiliki baris data SK yang terbaca.`;
+          e.target.value = '';
+          return;
+        }
+        state.masterSk = items;
+        let autoMatched = 0;
+        state.personnel.forEach((p) => {
+          if (applyMasterSkToRecord(p, true)) autoMatched++;
+        });
+        saveState();
+        renderAll();
+        statusEl.textContent = `Berhasil mengimport ${items.length} data Master SK dari "${file.name}" (${sheetName}). Otomatis cocok dengan ${autoMatched} baris di tabel rekomendasi.`;
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = `Gagal import Excel: ${err.message}`;
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('btnAddMasterRow').addEventListener('click', () => {
+      if (!isAdminSession()) return;
+      state.masterSk.push({
+        noSk: '',
+        nama: '',
+        nik: '',
+        posisi: 'PD',
+        jabatan: ''
+      });
+      saveState();
+      renderMasterSkTable();
+    });
+
+    document.getElementById('btnSyncMasterToTable').addEventListener('click', () => {
+      syncAllPersonnelWithMasterSk();
+    });
+
+    document.getElementById('btnClearMasterSk').addEventListener('click', () => {
+      if (!isAdminSession()) return;
+      state.masterSk = [];
+      saveState();
+      renderMasterSkTable();
+      document.getElementById('masterImportStatus').textContent = 'Master Data SK telah dikosongkan.';
+    });
+
+    document.getElementById('selectBulan').addEventListener('change', (e) => {
+      state.bulan = e.target.value;
+      state.liburNasionalStr = getDefaultHolidaysStr(state.bulan, state.tahun);
+      const hkCalc = calculateWorkingDaysInfo(state.bulan, state.tahun, state.liburNasionalStr);
+      state.hkEfektif = hkCalc.workingDays.length;
+      refreshAllAutoKeterangan();
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('inputTahun').addEventListener('change', (e) => {
+      state.tahun = Number(e.target.value) || 2026;
+      state.liburNasionalStr = getDefaultHolidaysStr(state.bulan, state.tahun);
+      const hkCalc = calculateWorkingDaysInfo(state.bulan, state.tahun, state.liburNasionalStr);
+      state.hkEfektif = hkCalc.workingDays.length;
+      refreshAllAutoKeterangan();
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('inputLiburNasional').addEventListener('input', (e) => {
+      state.liburNasionalStr = e.target.value;
+      const hkCalc = calculateWorkingDaysInfo(state.bulan, state.tahun, state.liburNasionalStr);
+      state.hkEfektif = hkCalc.workingDays.length;
+      refreshAllAutoKeterangan();
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('inputHkEfektif').addEventListener('change', (e) => {
+      state.hkEfektif = Number(e.target.value) || 21;
+      saveState();
+      renderTable();
+      renderStats();
+    });
+
+    document.getElementById('selectKecamatan').addEventListener('change', (e) => {
+      state.kecamatan = e.target.value;
+      saveState();
+    });
+
+    const pdfInput = document.getElementById('pdfInput');
+    const dropZone = document.getElementById('dropZone');
+    const btnSelectPdfTrigger = document.getElementById('btnSelectPdfTrigger');
+
+    btnSelectPdfTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      pdfInput.click();
+    });
+
+    dropZone.addEventListener('click', (e) => {
+      if (e.target !== pdfInput) {
+        pdfInput.click();
+      }
+    });
+
+    pdfInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files.length > 0) {
+        handlePdfFiles(e.target.files);
+      }
+      e.target.value = '';
+    });
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('border-sky-600', 'bg-sky-100/80');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('border-sky-600', 'bg-sky-100/80');
+    });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('border-sky-600', 'bg-sky-100/80');
+      if (e.dataTransfer?.files?.length) {
+        handlePdfFiles(e.dataTransfer.files);
+      }
+    });
+
+    document.getElementById('btnClearData').addEventListener('click', () => {
+      state.personnel = [];
+      saveState();
+      document.getElementById('uploadedFilesLog').innerHTML =
+        '<span class="text-slate-400 italic">Tabel dikosongkan. Silakan unggah file PDF DRP kecamatan Anda.</span>';
+      document.getElementById('parseStatusBadge').textContent = 'Menunggu unggahan PDF DRP';
+      document.getElementById('parseStatusBadge').className =
+        'text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800';
+      renderAll();
+    });
+
+    document.getElementById('btnAddPerson').addEventListener('click', () => {
+      state.personnel.push({
+        id: 'p-' + Date.now(),
+        noSk: '',
+        nama: 'PERSONEL BARU',
+        nik: '',
+        lokasi: 'BARITO KUALA',
+        posisi: 'PLD',
+        jabatan: '',
+        hkDrp: 0,
+        klDrp: 0,
+        klVerval: 0,
+        adaSt: 'N',
+        hariSt: 0,
+        aktDrp: 0,
+        aktVerval: 0,
+        jamDrp: '0 jam 0 menit',
+        jamVerval: '0 jam 0 menit',
+        jenisCuti: '',
+        hariCuti: 0,
+        keteranganManual: '',
+        isKeteranganEditedManually: false,
+        alasanNonaktif: '',
+        tglNonaktif: '',
+        dailyMap: {}
+      });
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('selectCekHkPerson').addEventListener('change', renderCekHkPreview);
+    document.getElementById('btnExportExcel').addEventListener('click', exportToExcel);
+
+    document.getElementById('appVersionLabel').textContent = APP_VERSION;
+    renderAll();
+    syncSessionVisibility();
+  </script>
+</body>
+</html>
