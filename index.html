@@ -8,6 +8,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
     body {
@@ -41,7 +42,7 @@
   <div id="authGate" class="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-br from-sky-100 via-sky-50 to-cyan-100">
     <!-- Logo Kemendesa di tengah atas (di atas kotak kartu login) -->
     <div class="mb-4 flex flex-col items-center justify-center">
-      <div class="h-20 w-20 rounded-2xl bg-white p-2 border border-sky-200 shadow-sm flex items-center justify-center">
+      <div class="h-23 w-23 rounded-2xl bg-white p-2 border border-sky-200 shadow-sm flex items-center justify-center">
         <img
           src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSRXh19Cn6phOlrPzOZ_U1vUW6pLdLn3T152hGVWog2VA&s=10"
           alt="Logo Kementerian Desa dan Pembangunan Daerah Tertinggal"
@@ -74,13 +75,13 @@
       <!-- 3 Tabs Navigation -->
       <div class="grid grid-cols-3 border-b border-sky-200 bg-sky-50/70 text-xs font-bold">
         <button id="tabBtnLogin" type="button" data-auth-tab="login" class="py-3 px-2 text-center bg-white text-sky-800 border-b-2 border-sky-600 cursor-pointer transition">
-          1. Login
+1. Login
         </button>
         <button id="tabBtnRegister" type="button" data-auth-tab="register" class="py-3 px-2 text-center text-slate-600 hover:text-sky-800 border-b-2 border-transparent cursor-pointer transition">
-          2. Daftar Baru
+2. Daftar Baru
         </button>
         <button id="tabBtnAdmin" type="button" data-auth-tab="admin" class="py-3 px-2 text-center text-slate-600 hover:text-sky-800 border-b-2 border-transparent cursor-pointer transition">
-          3. Admin
+3. Admin
         </button>
       </div>
 
@@ -173,7 +174,7 @@
 
       <!-- Versi Aplikasi & Copyright -->
       <div class="px-6 py-3.5 bg-sky-50/90 border-t border-sky-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
-        <span>Versi Aplikasi: <strong id="appVersionLabel" class="text-sky-950">V1.0.0</strong></span>
+        <span>Versi Aplikasi: <strong id="appVersionLabel" class="text-sky-950">V1.0.0</strong> • <span id="cloudSyncStatus" class="text-emerald-700 font-semibold">Cloud Aktif</span></span>
         <span>Copyright © 2026 <strong>Wahidin Ilmi, TPP Kec. Wanaraya</strong></span>
       </div>
     </div>
@@ -612,6 +613,14 @@
     const STORAGE_KEY = 'si_rekom_tpp_batola_v1_0_0_state';
     const AUTH_STORAGE_KEY = 'si_rekom_tpp_batola_v1_0_0_auth';
 
+    const SUPABASE_URL = 'https://iitmmtcbeonndlmnpgya.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_XN6NLk_TgazN5lzrA00kTQ_fFIE8faG';
+
+    const sbClient =
+      window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+
     const BULAN_MAP = {
       JANUARI: 1,
       FEBRUARI: 2,
@@ -699,6 +708,15 @@
       if (p.includes('PLD')) return 'PLD';
       if (p.includes('PD')) return 'PD';
       return rawPos.trim();
+    }
+
+    function setCloudSyncBadge(text, isError = false) {
+      const el = document.getElementById('cloudSyncStatus');
+      if (!el) return;
+      el.textContent = text;
+      el.className = isError
+        ? 'text-rose-600 font-semibold'
+        : 'text-emerald-700 font-semibold';
     }
 
     function loadAuthState() {
@@ -870,12 +888,15 @@
       });
 
       tbody.querySelectorAll('button[data-del-user]').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
+        btn.addEventListener('click', async (e) => {
           const idx = Number(e.currentTarget.dataset.delUser);
           const removed = authState.users[idx];
           authState.users.splice(idx, 1);
           saveAuthState();
           renderAdminUsersPanel();
+          if (sbClient && removed?.nik) {
+            await sbClient.from('registered_users').delete().eq('nik', removed.nik);
+          }
           setAdminNotice(`Akun "${removed?.nama || ''}" telah dihapus.`);
         });
       });
@@ -970,6 +991,126 @@
       }
     }
 
+    async function pushMasterSkToCloud(items) {
+      if (!sbClient) return;
+      try {
+        await sbClient.from('master_sk').delete().not('id', 'is', null);
+        if (Array.isArray(items) && items.length > 0) {
+          const payload = items.map((m) => ({
+            no_sk: m.noSk === '' || m.noSk === null || m.noSk === undefined ? null : String(m.noSk),
+            nama: sanitizeNamaOnly(m.nama, 'TANPA NAMA'),
+            nik: String(m.nik || '').trim(),
+            posisi: normalizePosisiValue(m.posisi || 'PD'),
+            jabatan: String(m.jabatan || '').trim()
+          }));
+          const { error } = await sbClient.from('master_sk').insert(payload);
+          if (error) throw error;
+        }
+        setCloudSyncBadge('Cloud Tersinkron');
+      } catch (err) {
+        console.warn('Gagal sinkron master_sk ke Supabase:', err);
+        setCloudSyncBadge('Sinkron Tertunda', true);
+      }
+    }
+
+    async function upsertUserToCloud(userObj) {
+      if (!sbClient) return;
+      try {
+        const { error } = await sbClient.from('registered_users').upsert(
+          {
+            nama: userObj.nama,
+            nik: userObj.nik,
+            no_sk: userObj.noSk ? String(userObj.noSk) : null,
+            posisi: userObj.posisi,
+            jabatan: userObj.jabatan,
+            password: userObj.password
+          },
+          { onConflict: 'nik' }
+        );
+        if (error) throw error;
+        setCloudSyncBadge('Cloud Tersinkron');
+      } catch (err) {
+        console.warn('Gagal menyimpan user ke Supabase:', err);
+        setCloudSyncBadge('Sinkron Tertunda', true);
+      }
+    }
+
+    async function updateAdminSettingsInCloud(adminUsername, adminPassword) {
+      if (!sbClient) return;
+      try {
+        const { error } = await sbClient.from('app_settings').upsert(
+          {
+            id: 1,
+            admin_username: adminUsername,
+            admin_password: adminPassword
+          },
+          { onConflict: 'id' }
+        );
+        if (error) throw error;
+        setCloudSyncBadge('Cloud Tersinkron');
+      } catch (err) {
+        console.warn('Gagal memperbarui password admin di Supabase:', err);
+        setCloudSyncBadge('Sinkron Tertunda', true);
+      }
+    }
+
+    async function initCloudSync() {
+      if (!sbClient) {
+        setCloudSyncBadge('Mode Lokal');
+        return;
+      }
+
+      try {
+        const [settingsRes, usersRes, skRes] = await Promise.all([
+          sbClient.from('app_settings').select('*').eq('id', 1).maybeSingle(),
+          sbClient.from('registered_users').select('*').order('created_at', { ascending: true }),
+          sbClient.from('master_sk').select('*').order('created_at', { ascending: true })
+        ]);
+
+        if (settingsRes.data) {
+          authState.adminUsername = settingsRes.data.admin_username || authState.adminUsername;
+          authState.adminPassword = settingsRes.data.admin_password || authState.adminPassword;
+        }
+
+        if (Array.isArray(usersRes.data)) {
+          authState.users = usersRes.data.map((u) => ({
+            id: u.id,
+            nama: sanitizeNamaOnly(u.nama),
+            nik: String(u.nik || '').trim(),
+            noSk: u.no_sk || '',
+            posisi: u.posisi || 'PD',
+            jabatan: u.jabatan || '',
+            password: u.password || ''
+          }));
+        }
+
+        saveAuthState();
+
+        if (Array.isArray(skRes.data) && skRes.data.length > 0) {
+          state.masterSk = skRes.data.map((m) => {
+            const numSk = Number(m.no_sk);
+            return {
+              noSk: m.no_sk !== null && m.no_sk !== '' && !isNaN(numSk) ? numSk : (m.no_sk || ''),
+              nama: sanitizeNamaOnly(m.nama, ''),
+              nik: String(m.nik || '').trim(),
+              posisi: normalizePosisiValue(m.posisi || 'PD'),
+              jabatan: String(m.jabatan || '').trim()
+            };
+          });
+          state.personnel.forEach((p) => applyMasterSkToRecord(p, true));
+          refreshAllAutoKeterangan();
+          saveState();
+        }
+
+        setCloudSyncBadge('Cloud Aktif');
+        renderAll();
+        syncSessionVisibility();
+      } catch (err) {
+        console.warn('Gagal memuat data awal dari Supabase:', err);
+        setCloudSyncBadge('Cache Lokal', true);
+      }
+    }
+
     function matchMasterSk(nama, nik) {
       const cleanNik = String(nik || '').replace(/\D+/g, '').trim();
       const normName = normalizeNameForMatch(nama);
@@ -1019,7 +1160,7 @@
       return true;
     }
 
-    function syncAllPersonnelWithMasterSk() {
+    async function syncAllPersonnelWithMasterSk() {
       if (!isAdminSession()) return;
       let matchedCount = 0;
       state.personnel.forEach((p) => {
@@ -1027,6 +1168,7 @@
           matchedCount++;
         }
       });
+      await pushMasterSkToCloud(state.masterSk);
       saveState();
       renderAll();
       const statusEl = document.getElementById('masterImportStatus');
@@ -1170,7 +1312,7 @@
       if (!canEdit) return;
 
       tbody.querySelectorAll('input, select').forEach((el) => {
-        el.addEventListener('change', (e) => {
+        el.addEventListener('change', async (e) => {
           if (!isAdminSession()) return;
           const idx = Number(e.target.dataset.mIdx);
           const field = e.target.dataset.mField;
@@ -1185,16 +1327,18 @@
             row[field] = e.target.value.trim();
           }
           saveState();
+          await pushMasterSkToCloud(state.masterSk);
           renderMasterSkTable();
         });
       });
 
       tbody.querySelectorAll('button[data-m-del]').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
+        btn.addEventListener('click', async (e) => {
           if (!isAdminSession()) return;
           const idx = Number(e.currentTarget.dataset.mDel);
           state.masterSk.splice(idx, 1);
           saveState();
+          await pushMasterSkToCloud(state.masterSk);
           renderMasterSkTable();
         });
       });
@@ -2466,8 +2610,11 @@
       });
     });
 
-    document.getElementById('formLoginTab').addEventListener('submit', (e) => {
+    document.getElementById('formLoginTab').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (sbClient) {
+        await initCloudSync();
+      }
       const idVal = document.getElementById('loginIdentifier').value.trim().toLowerCase();
       const passVal = document.getElementById('loginPassword').value;
 
@@ -2494,7 +2641,7 @@
       syncSessionVisibility();
     });
 
-    document.getElementById('formRegisterTab').addEventListener('submit', (e) => {
+    document.getElementById('formRegisterTab').addEventListener('submit', async (e) => {
       e.preventDefault();
       const posisi = document.getElementById('regPosisi').value;
       const jabatan = document.getElementById('regJabatan').value;
@@ -2555,6 +2702,8 @@
 
       saveAuthState();
       saveState();
+      await upsertUserToCloud(newUser);
+      await pushMasterSkToCloud(state.masterSk);
       renderAll();
 
       document.getElementById('formRegisterTab').reset();
@@ -2563,8 +2712,11 @@
       setAuthFeedback('Akun anda berhasil di daftarkan, silakan masuk melalui Tab LOGIN', 'success');
     });
 
-    document.getElementById('formAdminTab').addEventListener('submit', (e) => {
+    document.getElementById('formAdminTab').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (sbClient) {
+        await initCloudSync();
+      }
       const username = document.getElementById('adminUsername').value.trim();
       const password = document.getElementById('adminPassword').value;
 
@@ -2598,17 +2750,18 @@
     });
 
     // Admin Password Changers
-    document.getElementById('formChangeAdminPass').addEventListener('submit', (e) => {
+    document.getElementById('formChangeAdminPass').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!isAdminSession()) return;
       const nextPass = document.getElementById('newAdminPassword').value;
       authState.adminPassword = nextPass;
       saveAuthState();
+      await updateAdminSettingsInCloud(authState.adminUsername, authState.adminPassword);
       document.getElementById('newAdminPassword').value = '';
       setAdminNotice('Password Admin berhasil diperbarui.');
     });
 
-    document.getElementById('formChangeUserPass').addEventListener('submit', (e) => {
+    document.getElementById('formChangeUserPass').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!isAdminSession()) return;
       const selIdxStr = document.getElementById('selectTargetUserPass').value;
@@ -2620,6 +2773,7 @@
       }
       authState.users[idx].password = nextPass;
       saveAuthState();
+      await upsertUserToCloud(authState.users[idx]);
       document.getElementById('newUserPassword').value = '';
       setAdminNotice(`Password akun "${authState.users[idx].nama}" berhasil diperbarui.`);
     });
@@ -2649,6 +2803,7 @@
           if (applyMasterSkToRecord(p, true)) autoMatched++;
         });
         saveState();
+        await pushMasterSkToCloud(state.masterSk);
         renderAll();
         statusEl.textContent = `Berhasil mengimport ${items.length} data Master SK dari "${file.name}" (${sheetName}). Otomatis cocok dengan ${autoMatched} baris di tabel rekomendasi.`;
       } catch (err) {
@@ -2658,7 +2813,7 @@
       e.target.value = '';
     });
 
-    document.getElementById('btnAddMasterRow').addEventListener('click', () => {
+    document.getElementById('btnAddMasterRow').addEventListener('click', async () => {
       if (!isAdminSession()) return;
       state.masterSk.push({
         noSk: '',
@@ -2668,6 +2823,7 @@
         jabatan: ''
       });
       saveState();
+      await pushMasterSkToCloud(state.masterSk);
       renderMasterSkTable();
     });
 
@@ -2675,10 +2831,11 @@
       syncAllPersonnelWithMasterSk();
     });
 
-    document.getElementById('btnClearMasterSk').addEventListener('click', () => {
+    document.getElementById('btnClearMasterSk').addEventListener('click', async () => {
       if (!isAdminSession()) return;
       state.masterSk = [];
       saveState();
+      await pushMasterSkToCloud([]);
       renderMasterSkTable();
       document.getElementById('masterImportStatus').textContent = 'Master Data SK telah dikosongkan.';
     });
@@ -2808,6 +2965,7 @@
     document.getElementById('appVersionLabel').textContent = APP_VERSION;
     renderAll();
     syncSessionVisibility();
+    initCloudSync();
   </script>
 </body>
 </html>
