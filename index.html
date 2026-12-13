@@ -2154,23 +2154,44 @@
       return jab.includes('koordinator kabupaten');
     }
 
-    function getOrderedTapmForSignature() {
-      const masterTapm = (state.masterSk || []).filter(
-        (m) => normalizePosisiValue(m.posisi) === 'TAPM Kab/Kota'
-      );
+   function isKoordinatorKabupatenItem(item) {
+  const jab = String(item?.jabatan || '').trim().toLowerCase();
+  if (jab.includes('koordinator kabupaten') || jab.includes('korkab')) {
+    return true;
+  }
 
-      if (masterTapm.length === 0) {
-        return [];
-      }
-
-      const isKorkabItem = (item) =>
-        String(item.jabatan || '').trim().toLowerCase().includes('koordinator kabupaten');
-
-      const korkabItems = masterTapm.filter(isKorkabItem);
-      const otherTapmItems = masterTapm.filter((item) => !isKorkabItem(item));
-
-      return [...korkabItems, ...otherTapmItems];
+  // Jika akun yang sedang login adalah Koordinator Kabupaten, cocokkan berdasarkan NIK atau Nama
+  if (isKoordinatorKabupatenSession() && authState.session) {
+    const sessNik = String(authState.session.nik || '').replace(/\D+/g, '').trim();
+    const itemNik = String(item?.nik || '').replace(/\D+/g, '').trim();
+    if (sessNik && itemNik && sessNik === itemNik) {
+      return true;
     }
+
+    const sessNormName = normalizeNameForMatch(authState.session.nama || '');
+    const itemNormName = normalizeNameForMatch(item?.nama || '');
+    if (sessNormName && itemNormName && sessNormName === itemNormName) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function getOrderedTapmForSignature() {
+  const masterTapm = (state.masterSk || []).filter(
+    (m) => normalizePosisiValue(m.posisi) === 'TAPM Kab/Kota'
+  );
+
+  if (masterTapm.length === 0) {
+    return [];
+  }
+
+  const korkabItems = masterTapm.filter((item) => isKoordinatorKabupatenItem(item));
+  const otherTapmItems = masterTapm.filter((item) => !isKoordinatorKabupatenItem(item));
+
+  return [...korkabItems, ...otherTapmItems];
+}
 
     async function exportToExcel() {
       if (!window.ExcelJS) {
