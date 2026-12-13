@@ -174,7 +174,7 @@
 
       <!-- Versi Aplikasi & Copyright -->
       <div class="px-6 py-3.5 bg-sky-50/90 border-t border-sky-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
-        <span>Versi Aplikasi: <strong id="appVersionLabel" class="text-sky-950">V1.0.1</strong> • <span id="cloudSyncStatus" class="text-emerald-700 font-semibold">Cloud Aktif</span></span>
+        <span>Versi Aplikasi: <strong id="appVersionLabel" class="text-sky-950">V1.0.2</strong> • <span id="cloudSyncStatus" class="text-emerald-700 font-semibold">Cloud Aktif</span></span>
         <span>Copyright © 2026 <strong>Wahidin Ilmi, TPP Kec. Wanaraya</strong></span>
       </div>
     </div>
@@ -192,7 +192,7 @@
             <div class="flex items-center gap-2">
               <h1 class="text-base sm:text-lg font-bold tracking-tight">Panel Administrator — Si-RekomTPP</h1>
               <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-300/20 text-amber-200 border border-amber-300/40">
-                V1.0.1 • Mode Admin
+                V1.0.2 • Mode Admin
               </span>
             </div>
             <p class="text-xs text-sky-200/85">
@@ -337,7 +337,7 @@
 
     <footer class="bg-white border-t border-sky-200 py-4 px-6 text-xs text-slate-500">
       <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
-        <span>Si-RekomTPP Kabupaten Barito Kuala (V1.0.1) • Copyright © 2026 Wahidin Ilmi, TPP Kec. Wanaraya</span>
+        <span>Si-RekomTPP Kabupaten Barito Kuala (V1.0.2) • Copyright © 2026 Wahidin Ilmi, TPP Kec. Wanaraya</span>
         <span>Panel Administrasi Master Data SK & Akun</span>
       </div>
     </footer>
@@ -356,7 +356,7 @@
             <div class="flex items-center gap-2">
               <h1 class="text-base sm:text-lg font-bold tracking-tight">Si-RekomTPP Barito Kuala</h1>
               <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-100/20 text-sky-100 border border-sky-200/40">
-                V1.0.1 • DRP PDF → Excel (.xlsx)
+                V1.0.2 • DRP PDF → Excel (.xlsx)
               </span>
             </div>
             <p class="text-xs text-sky-100/85">
@@ -369,6 +369,12 @@
           <span id="activeSessionBadge" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-sky-900/60 text-sky-100 border border-sky-500/40">
             Pengguna aktif
           </span>
+          <button id="btnSendToKorkab" type="button" class="hidden px-3.5 py-2 text-xs sm:text-sm font-bold rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 shadow-sm flex items-center gap-1.5 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
+            </svg>
+            Kirim Data ke Koordinator Kabupaten
+          </button>
           <button id="btnClearData" type="button" class="px-3 py-2 text-xs font-semibold rounded-lg bg-sky-800/80 hover:bg-rose-700 text-sky-50 border border-sky-500/50 transition cursor-pointer">
             Hapus Semua Data Tabel
           </button>
@@ -376,7 +382,7 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 16v-8m0 8l-3-3m3 3l3-3M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
             </svg>
-            Cetak / Download Excel (.xlsx)
+            <span id="btnExportExcelLabel">Cetak / Download Excel (.xlsx)</span>
           </button>
           <button id="btnLogout" type="button" class="px-3 py-2 text-xs font-semibold rounded-lg bg-slate-900/40 hover:bg-slate-900/70 text-white border border-sky-400/40 transition cursor-pointer">
             Keluar
@@ -386,6 +392,39 @@
     </header>
 
     <main id="userMainContainer" class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
+      <!-- Status Pengiriman Kecamatan (Koordinator Kecamatan) -->
+      <div id="korcamSubmissionNotice" class="hidden rounded-xl px-4 py-3 text-xs font-semibold border"></div>
+
+      <!-- Panel Monitoring 17 Kecamatan (Khusus Koordinator Kabupaten) -->
+      <section id="korkabMonitoringSection" class="hidden bg-white rounded-2xl border border-sky-200 shadow-xs overflow-hidden">
+        <div class="px-5 py-4 border-b border-sky-100 bg-gradient-to-r from-sky-50 to-cyan-50/60 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-sm sm:text-base font-bold text-sky-950 uppercase tracking-wider">
+                Monitoring Pengiriman Rekomendasi 17 Kecamatan Barito Kuala
+              </h2>
+              <span id="korkabSentCounterBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300">
+                0 / 17 Kecamatan Mengirim
+              </span>
+              <span id="korkabTotalPersonelBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900 border border-sky-300">
+                0 Personel Terkumpul
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 mt-0.5">
+              Periode aktif: <strong id="korkabPeriodeLabel" class="text-sky-950">NOVEMBER 2026</strong> • Tombol <strong>Download Rekom Se-Kabupaten (.xlsx)</strong> tetap dapat digunakan walaupun baru 1 kecamatan yang mengirim.
+            </p>
+          </div>
+
+          <button id="btnRefreshKorkabSubmissions" type="button" class="px-3.5 py-2 text-xs font-bold rounded-lg bg-sky-600 hover:bg-sky-500 text-white transition cursor-pointer">
+            Muat Ulang Status Kecamatan
+          </button>
+        </div>
+
+        <div id="korkabKecamatanGrid" class="p-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
+          <!-- Diisi otomatis via JS -->
+        </div>
+      </section>
+
       <!-- Periode & Upload DRP -->
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <!-- Pengaturan Periode -->
@@ -597,7 +636,7 @@
 
     <footer class="bg-white border-t border-sky-200 py-4 px-6 text-xs text-slate-500">
       <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
-        <span>Si-RekomTPP Kabupaten Barito Kuala (V1.0.1) • Copyright © 2026 Wahidin Ilmi, TPP Kec. Wanaraya</span>
+        <span>Si-RekomTPP Kabupaten Barito Kuala (V1.0.2) • Copyright © 2026 Wahidin Ilmi, TPP Kec. Wanaraya</span>
         <span>Pemrosesan PDF, Import Excel & pembuatan file Excel (.xlsx) berjalan 100% di browser Anda</span>
       </div>
     </footer>
@@ -609,7 +648,7 @@
         'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    const APP_VERSION = 'V1.0.1';
+    const APP_VERSION = 'V1.0.2';
     const STORAGE_KEY = 'si_rekom_tpp_batola_v1_0_0_state';
     const AUTH_STORAGE_KEY = 'si_rekom_tpp_batola_v1_0_0_auth';
 
@@ -676,6 +715,8 @@
       '2026-12': [25]
     };
 
+    let countySubmissionsCache = [];
+
     function sanitizeNamaOnly(rawName, fallbackName = 'TANPA NAMA') {
       let cleaned = String(rawName || '').trim();
       cleaned = cleaned
@@ -728,6 +769,24 @@
       el.className = isError
         ? 'text-rose-600 font-semibold'
         : 'text-emerald-700 font-semibold';
+    }
+
+    function setKorcamNotice(message, type = 'success') {
+      const box = document.getElementById('korcamSubmissionNotice');
+      if (!box) return;
+      box.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-900', 'border-emerald-300', 'bg-rose-50', 'text-rose-800', 'border-rose-300');
+      if (type === 'success') {
+        box.classList.add('bg-emerald-50', 'text-emerald-900', 'border-emerald-300');
+      } else {
+        box.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-300');
+      }
+      box.textContent = message;
+    }
+
+    function isKoordinatorKabupatenSession() {
+      if (!authState.session || authState.session.role === 'admin') return false;
+      const jab = String(authState.session.jabatan || '').trim().toLowerCase();
+      return jab.includes('koordinator kabupaten');
     }
 
     function loadAuthState() {
@@ -913,6 +972,30 @@
       });
     }
 
+    function syncRoleModeUI() {
+      const btnSend = document.getElementById('btnSendToKorkab');
+      const korkabSection = document.getElementById('korkabMonitoringSection');
+      const exportLabel = document.getElementById('btnExportExcelLabel');
+
+      if (!authState.session || authState.session.role === 'admin') {
+        btnSend?.classList.add('hidden');
+        korkabSection?.classList.add('hidden');
+        if (exportLabel) exportLabel.textContent = 'Cetak / Download Excel (.xlsx)';
+        return;
+      }
+
+      if (isKoordinatorKabupatenSession()) {
+        btnSend?.classList.add('hidden');
+        korkabSection?.classList.remove('hidden');
+        if (exportLabel) exportLabel.textContent = 'Download Rekom Se-Kabupaten (.xlsx)';
+        loadCountySubmissionsForPeriod();
+      } else {
+        btnSend?.classList.remove('hidden');
+        korkabSection?.classList.add('hidden');
+        if (exportLabel) exportLabel.textContent = 'Cetak / Download Excel (.xlsx)';
+      }
+    }
+
     function syncSessionVisibility() {
       const gate = document.getElementById('authGate');
       const adminWrap = document.getElementById('adminWrapper');
@@ -940,6 +1023,7 @@
           badge.textContent = `${authState.session.nama} (${authState.session.posisi} - ${authState.session.jabatan})`;
         }
         mountMasterSkSection();
+        syncRoleModeUI();
       }
     }
 
@@ -1000,6 +1084,216 @@
       } catch (e) {
         console.warn('Gagal menyimpan state:', e);
       }
+    }
+
+    async function sendKecamatanDataToKorkab() {
+      if (!authState.session || authState.session.role === 'admin' || isKoordinatorKabupatenSession()) {
+        return;
+      }
+
+      if (!sbClient) {
+        setKorcamNotice('Koneksi Supabase tidak aktif. Periksa konfigurasi Supabase.', 'error');
+        return;
+      }
+
+      if (!Array.isArray(state.personnel) || state.personnel.length === 0) {
+        setKorcamNotice('Belum ada data personel di tabel untuk dikirim. Unggah file PDF DRP terlebih dahulu.', 'error');
+        return;
+      }
+
+      const btnSend = document.getElementById('btnSendToKorkab');
+      const originalText = btnSend ? btnSend.textContent : '';
+      if (btnSend) {
+        btnSend.disabled = true;
+        btnSend.textContent = 'Mengirim...';
+      }
+
+      try {
+        refreshAllAutoKeterangan();
+        saveState();
+
+        const nowIso = new Date().toISOString();
+        const payload = {
+          periode_bulan: String(state.bulan || 'NOVEMBER').toUpperCase(),
+          periode_tahun: Number(state.tahun) || 2026,
+          kecamatan: state.kecamatan || 'Wanaraya',
+          submitted_by_nama: authState.session.nama || '',
+          submitted_by_nik: authState.session.nik || '',
+          hk_efektif: Number(state.hkEfektif) || 21,
+          libur_nasional_str: state.liburNasionalStr || '',
+          personnel_list: state.personnel,
+          updated_at: nowIso
+        };
+
+        const { error } = await sbClient
+          .from('rekom_submissions')
+          .upsert(payload, { onConflict: 'periode_bulan,periode_tahun,kecamatan' });
+
+        if (error) throw error;
+
+        const waktuStr = new Date(nowIso).toLocaleString('id-ID', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+
+        setCloudSyncBadge('Cloud Tersinkron');
+        setKorcamNotice(
+          `Data Kecamatan ${payload.kecamatan} (${payload.periode_bulan} ${payload.periode_tahun}, ${payload.personnel_list.length} personel) berhasil dikirim ke Koordinator Kabupaten pada ${waktuStr}.`,
+          'success'
+        );
+      } catch (err) {
+        console.error('Gagal mengirim data ke Koordinator Kabupaten:', err);
+        setCloudSyncBadge('Gagal Kirim', true);
+        setKorcamNotice(`Gagal mengirim data ke Koordinator Kabupaten: ${err.message}`, 'error');
+      } finally {
+        if (btnSend) {
+          btnSend.disabled = false;
+          btnSend.innerHTML = originalText || `
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
+            </svg>
+            Kirim Data ke Koordinator Kabupaten
+          `;
+        }
+      }
+    }
+
+    function renderKorkabMonitoringPanel() {
+      const grid = document.getElementById('korkabKecamatanGrid');
+      const counterBadge = document.getElementById('korkabSentCounterBadge');
+      const totalPersonelBadge = document.getElementById('korkabTotalPersonelBadge');
+      const periodeLabel = document.getElementById('korkabPeriodeLabel');
+
+      if (!grid || !isKoordinatorKabupatenSession()) return;
+
+      if (periodeLabel) {
+        periodeLabel.textContent = `${state.bulan} ${state.tahun}`;
+      }
+
+      const submissionByKec = new Map();
+      let totalMergedPersonel = 0;
+
+      (countySubmissionsCache || []).forEach((sub) => {
+        const kecName = String(sub.kecamatan || '').trim();
+        if (!kecName) return;
+        const list = Array.isArray(sub.personnel_list) ? sub.personnel_list : [];
+        totalMergedPersonel += list.length;
+        submissionByKec.set(kecName.toLowerCase(), {
+          ...sub,
+          personnel_list: list
+        });
+      });
+
+      if (counterBadge) {
+        counterBadge.textContent = `${submissionByKec.size} / ${KECAMATAN_OPTIONS.length} Kecamatan Mengirim`;
+      }
+      if (totalPersonelBadge) {
+        totalPersonelBadge.textContent = `${totalMergedPersonel} Personel Terkumpul`;
+      }
+
+      grid.innerHTML = '';
+      KECAMATAN_OPTIONS.forEach((kec) => {
+        const sub = submissionByKec.get(kec.toLowerCase());
+        const isSent = Boolean(sub);
+        const countPersonel = isSent ? sub.personnel_list.length : 0;
+        const updatedAtText = isSent && sub.updated_at
+          ? new Date(sub.updated_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+          : '';
+
+        const card = document.createElement('div');
+        card.className = isSent
+          ? 'rounded-xl border border-emerald-300 bg-emerald-50/70 p-3 flex flex-col justify-between gap-1.5'
+          : 'rounded-xl border border-slate-200 bg-slate-50/80 p-3 flex flex-col justify-between gap-1.5';
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-slate-900 truncate">${kec}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+              isSent
+                ? 'bg-emerald-600 text-white'
+                : 'bg-amber-100 text-amber-800 border border-amber-200'
+            }">
+              ${isSent ? 'Sudah Kirim' : 'Belum Kirim'}
+            </span>
+          </div>
+          <p class="text-[11px] ${isSent ? 'text-emerald-900 font-semibold' : 'text-slate-400'}">
+            ${
+              isSent
+                ? `${countPersonel} personel${updatedAtText ? ` • Jam ${updatedAtText}` : ''}`
+                : 'Menunggu pengiriman'
+            }
+          </p>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    async function loadCountySubmissionsForPeriod() {
+      if (!isKoordinatorKabupatenSession()) return;
+      if (!sbClient) {
+        countySubmissionsCache = [];
+        renderKorkabMonitoringPanel();
+        return;
+      }
+
+      try {
+        const bulanUpper = String(state.bulan || 'NOVEMBER').toUpperCase();
+        const tahunNum = Number(state.tahun) || 2026;
+
+        const { data, error } = await sbClient
+          .from('rekom_submissions')
+          .select('*')
+          .eq('periode_bulan', bulanUpper)
+          .eq('periode_tahun', tahunNum)
+          .order('kecamatan', { ascending: true });
+
+        if (error) throw error;
+
+        countySubmissionsCache = Array.isArray(data) ? data : [];
+        renderKorkabMonitoringPanel();
+      } catch (err) {
+        console.warn('Gagal memuat status pengiriman kecamatan dari Supabase:', err);
+        countySubmissionsCache = [];
+        renderKorkabMonitoringPanel();
+      }
+    }
+
+    function buildCountyMergedPersonnelList() {
+      const merged = [];
+      const orderMap = new Map();
+      KECAMATAN_OPTIONS.forEach((k, idx) => orderMap.set(k.toLowerCase(), idx));
+
+      const sortedSubs = [...(countySubmissionsCache || [])].sort((a, b) => {
+        const ia = orderMap.has(String(a.kecamatan || '').toLowerCase())
+          ? orderMap.get(String(a.kecamatan || '').toLowerCase())
+          : 999;
+        const ib = orderMap.has(String(b.kecamatan || '').toLowerCase())
+          ? orderMap.get(String(b.kecamatan || '').toLowerCase())
+          : 999;
+        return ia - ib;
+      });
+
+      sortedSubs.forEach((sub) => {
+        const kecName = String(sub.kecamatan || '').trim();
+        const list = Array.isArray(sub.personnel_list) ? sub.personnel_list : [];
+        list.forEach((person) => {
+          const cloned = {
+            ...person,
+            nama: sanitizeNamaOnly(person.nama),
+            kecamatanAsal: kecName,
+            keteranganManual: person.keteranganManual || ''
+          };
+          if (kecName && !String(cloned.keteranganManual).includes(`[Kec. ${kecName}]`)) {
+            cloned.keteranganManual = `${cloned.keteranganManual ? cloned.keteranganManual + ' ' : ''}[Kec. ${kecName}]`.trim();
+          }
+          merged.push(cloned);
+        });
+      });
+
+      return merged;
     }
 
     async function pushMasterSkToCloud(items) {
@@ -1549,6 +1843,9 @@
       renderStats();
       renderCekHkSelector();
       renderCekHkPreview();
+      if (isKoordinatorKabupatenSession()) {
+        renderKorkabMonitoringPanel();
+      }
     }
 
     function renderTable() {
@@ -2148,50 +2445,43 @@
       statusBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800';
     }
 
-    function isKoordinatorKabupatenSession() {
-      if (!authState.session) return false;
-      const jab = String(authState.session.jabatan || '').trim().toLowerCase();
-      return jab.includes('koordinator kabupaten');
+    function isKoordinatorKabupatenItem(item) {
+      const jab = String(item?.jabatan || '').trim().toLowerCase();
+      if (jab.includes('koordinator kabupaten') || jab.includes('korkab')) {
+        return true;
+      }
+
+      if (isKoordinatorKabupatenSession() && authState.session) {
+        const sessNik = String(authState.session.nik || '').replace(/\D+/g, '').trim();
+        const itemNik = String(item?.nik || '').replace(/\D+/g, '').trim();
+        if (sessNik && itemNik && sessNik === itemNik) {
+          return true;
+        }
+
+        const sessNormName = normalizeNameForMatch(authState.session.nama || '');
+        const itemNormName = normalizeNameForMatch(item?.nama || '');
+        if (sessNormName && itemNormName && sessNormName === itemNormName) {
+          return true;
+        }
+      }
+
+      return false;
     }
 
-   function isKoordinatorKabupatenItem(item) {
-  const jab = String(item?.jabatan || '').trim().toLowerCase();
-  if (jab.includes('koordinator kabupaten') || jab.includes('korkab')) {
-    return true;
-  }
+    function getOrderedTapmForSignature() {
+      const masterTapm = (state.masterSk || []).filter(
+        (m) => normalizePosisiValue(m.posisi) === 'TAPM Kab/Kota'
+      );
 
-  // Jika akun yang sedang login adalah Koordinator Kabupaten, cocokkan berdasarkan NIK atau Nama
-  if (isKoordinatorKabupatenSession() && authState.session) {
-    const sessNik = String(authState.session.nik || '').replace(/\D+/g, '').trim();
-    const itemNik = String(item?.nik || '').replace(/\D+/g, '').trim();
-    if (sessNik && itemNik && sessNik === itemNik) {
-      return true;
+      if (masterTapm.length === 0) {
+        return [];
+      }
+
+      const korkabItems = masterTapm.filter((item) => isKoordinatorKabupatenItem(item));
+      const otherTapmItems = masterTapm.filter((item) => !isKoordinatorKabupatenItem(item));
+
+      return [...korkabItems, ...otherTapmItems];
     }
-
-    const sessNormName = normalizeNameForMatch(authState.session.nama || '');
-    const itemNormName = normalizeNameForMatch(item?.nama || '');
-    if (sessNormName && itemNormName && sessNormName === itemNormName) {
-      return true;
-    }
-  }
-
-  return false;
-}
-
-function getOrderedTapmForSignature() {
-  const masterTapm = (state.masterSk || []).filter(
-    (m) => normalizePosisiValue(m.posisi) === 'TAPM Kab/Kota'
-  );
-
-  if (masterTapm.length === 0) {
-    return [];
-  }
-
-  const korkabItems = masterTapm.filter((item) => isKoordinatorKabupatenItem(item));
-  const otherTapmItems = masterTapm.filter((item) => !isKoordinatorKabupatenItem(item));
-
-  return [...korkabItems, ...otherTapmItems];
-}
 
     async function exportToExcel() {
       if (!window.ExcelJS) {
@@ -2199,7 +2489,20 @@ function getOrderedTapmForSignature() {
         return;
       }
 
-      if (state.personnel.length === 0) {
+      const isKorkab = isKoordinatorKabupatenSession();
+      let sourcePersonnel = state.personnel;
+
+      if (isKorkab) {
+        await loadCountySubmissionsForPeriod();
+        const countyList = buildCountyMergedPersonnelList();
+        if (countyList.length === 0) {
+          alert(
+            `Belum ada kecamatan yang mengirimkan data rekomendasi untuk periode ${state.bulan} ${state.tahun}.`
+          );
+          return;
+        }
+        sourcePersonnel = countyList;
+      } else if (sourcePersonnel.length === 0) {
         alert('Tabel masih kosong. Unggah minimal 1 file PDF DRP terlebih dahulu sebelum mencetak Excel.');
         return;
       }
@@ -2229,7 +2532,6 @@ function getOrderedTapmForSignature() {
         views: [{ showGridLines: true }]
       });
 
-      const isKorkab = isKoordinatorKabupatenSession();
       const titleText = 'REKOMENDASI PEMBAYARAN HONORARIUM DAN BIAYA OPERASIONAL TPP';
       const subTitleText = isKorkab
         ? `KABUPATEN BARITO KUALA, BULAN ${state.bulan.toUpperCase()} ${state.tahun}`
@@ -2369,7 +2671,7 @@ function getOrderedTapmForSignature() {
       const dataStartRow = 8;
       const greenInputCols = [4, 5, 8, 9, 10, 11, 17, 18, 21, 23, 28, 29, 31];
 
-      state.personnel.forEach((p, idx) => {
+      sourcePersonnel.forEach((p, idx) => {
         const r = dataStartRow + idx;
         const cleanNama = sanitizeNamaOnly(p.nama);
         const metrics = computeRowMetrics(p, state.hkEfektif);
@@ -2462,7 +2764,7 @@ function getOrderedTapmForSignature() {
         wsRekom.getRow(r).height = ketLen > 90 ? 42 : ketLen > 50 ? 32 : 24;
       });
 
-      const dataEndRow = dataStartRow + state.personnel.length - 1;
+      const dataEndRow = dataStartRow + sourcePersonnel.length - 1;
 
       if (dataEndRow >= dataStartRow) {
         wsRekom.addConditionalFormatting({
@@ -2518,7 +2820,7 @@ function getOrderedTapmForSignature() {
         wsRekom.getCell(`AG${signStartRow + 1}`).value = `Kecamatan ${state.kecamatan}`;
         wsRekom.getCell(`AG${signStartRow + 3}`).value = 'Nama';
 
-        const pdList = state.personnel.filter((p) => (p.posisi || '').toUpperCase() === 'PD');
+        const pdList = sourcePersonnel.filter((p) => (p.posisi || '').toUpperCase() === 'PD');
         if (pdList.length > 0) {
           pdList.forEach((pd, i) => {
             wsRekom.getCell(`AG${signStartRow + 5 + i * 2}`).value = `${i + 1}. ${sanitizeNamaOnly(pd.nama)}`;
@@ -2551,9 +2853,10 @@ function getOrderedTapmForSignature() {
       const FILL_SUN_RED = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFF8989' } };
 
       let currentHkRow = 4;
-      state.personnel.forEach((p) => {
+      sourcePersonnel.forEach((p) => {
         const cleanNama = sanitizeNamaOnly(p.nama);
-        wsHk.getCell(`B${currentHkRow}`).value = `${cleanNama} - Bulan ${state.bulan.slice(0, 3)}. ${state.tahun}`;
+        const kecSuffix = p.kecamatanAsal ? ` (${p.kecamatanAsal})` : '';
+        wsHk.getCell(`B${currentHkRow}`).value = `${cleanNama}${kecSuffix} - Bulan ${state.bulan.slice(0, 3)}. ${state.tahun}`;
         wsHk.getCell(`B${currentHkRow}`).font = { bold: true, size: 10 };
         wsHk.getCell(`B${currentHkRow}`).fill = FILL_DATA_GREEN;
         wsHk.getCell(`B${currentHkRow}`).border = thinBorder;
@@ -2641,7 +2944,7 @@ function getOrderedTapmForSignature() {
         currentHkRow += 5;
       });
 
-      wsHk.getColumn('B').width = 30;
+      wsHk.getColumn('B').width = 34;
       for (let d = 1; d <= 31; d++) {
         wsHk.getColumn(getExcelCol(2 + d)).width = 4.2;
       }
@@ -2750,7 +3053,6 @@ function getOrderedTapmForSignature() {
       );
       const existingSkRow = existingSkIdx >= 0 ? state.masterSk[existingSkIdx] : null;
 
-      // Pertahankan No SK yang sudah ada di Master SK apabila kolom No SK pada form pendaftaran dikosongkan
       const resolvedNoSk = hasValidNoSk(inputNoSk)
         ? parseNoSkValue(inputNoSk)
         : (existingSkRow && hasValidNoSk(existingSkRow.noSk) ? parseNoSkValue(existingSkRow.noSk) : '');
@@ -2767,8 +3069,6 @@ function getOrderedTapmForSignature() {
         password
       };
       authState.users.push(newUser);
-
-      // Pastikan tidak langsung masuk aplikasi, melainkan kembali ke menu Tab 1 (Login)
       authState.session = null;
 
       const skEntry = {
@@ -2836,6 +3136,9 @@ function getOrderedTapmForSignature() {
       switchAuthTab('admin');
       syncSessionVisibility();
     });
+
+    document.getElementById('btnSendToKorkab').addEventListener('click', sendKecamatanDataToKorkab);
+    document.getElementById('btnRefreshKorkabSubmissions').addEventListener('click', loadCountySubmissionsForPeriod);
 
     // Admin Password Changers
     document.getElementById('formChangeAdminPass').addEventListener('submit', async (e) => {
@@ -2936,6 +3239,9 @@ function getOrderedTapmForSignature() {
       refreshAllAutoKeterangan();
       saveState();
       renderAll();
+      if (isKoordinatorKabupatenSession()) {
+        loadCountySubmissionsForPeriod();
+      }
     });
 
     document.getElementById('inputTahun').addEventListener('change', (e) => {
@@ -2946,6 +3252,9 @@ function getOrderedTapmForSignature() {
       refreshAllAutoKeterangan();
       saveState();
       renderAll();
+      if (isKoordinatorKabupatenSession()) {
+        loadCountySubmissionsForPeriod();
+      }
     });
 
     document.getElementById('inputLiburNasional').addEventListener('input', (e) => {
