@@ -139,8 +139,8 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-sky-950 mb-1">No. Urut SK (Opsional)</label>
-              <input id="regNoSk" type="text" placeholder="Contoh: 12" class="w-full rounded-xl border border-sky-200 bg-sky-50/50 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <label class="block text-xs font-bold text-sky-950 mb-1">No. Urut SK (Opsional / Otomatis dari Master SK)</label>
+              <input id="regNoSk" type="text" placeholder="Otomatis jika sudah ada di SK" class="w-full rounded-xl border border-sky-200 bg-sky-50/50 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500" />
             </div>
             <div>
               <label class="block text-xs font-bold text-sky-950 mb-1">Kata Sandi</label>
@@ -174,7 +174,7 @@
 
       <!-- Versi Aplikasi & Copyright -->
       <div class="px-6 py-3.5 bg-sky-50/90 border-t border-sky-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
-        <span>Versi Aplikasi: <strong id="appVersionLabel" class="text-sky-950">V1.1.1</strong> • <span id="cloudSyncStatus" class="text-emerald-700 font-semibold">Cloud Aktif</span></span>
+        <span>Versi Aplikasi: <strong id="appVersionLabel" class="text-sky-950">V1.0.1</strong> • <span id="cloudSyncStatus" class="text-emerald-700 font-semibold">Cloud Aktif</span></span>
         <span>Copyright © 2026 <strong>Wahidin Ilmi, TPP Kec. Wanaraya</strong></span>
       </div>
     </div>
@@ -192,7 +192,7 @@
             <div class="flex items-center gap-2">
               <h1 class="text-base sm:text-lg font-bold tracking-tight">Panel Administrator — Si-RekomTPP</h1>
               <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-300/20 text-amber-200 border border-amber-300/40">
-                V1.0.0 • Mode Admin
+                V1.0.1 • Mode Admin
               </span>
             </div>
             <p class="text-xs text-sky-200/85">
@@ -337,7 +337,7 @@
 
     <footer class="bg-white border-t border-sky-200 py-4 px-6 text-xs text-slate-500">
       <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
-        <span>Si-RekomTPP Kabupaten Barito Kuala (V1.0.0) • Copyright © 2026 Wahidin Ilmi, TPP Kec. Wanaraya</span>
+        <span>Si-RekomTPP Kabupaten Barito Kuala (V1.0.1) • Copyright © 2026 Wahidin Ilmi, TPP Kec. Wanaraya</span>
         <span>Panel Administrasi Master Data SK & Akun</span>
       </div>
     </footer>
@@ -356,7 +356,7 @@
             <div class="flex items-center gap-2">
               <h1 class="text-base sm:text-lg font-bold tracking-tight">Si-RekomTPP Barito Kuala</h1>
               <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-100/20 text-sky-100 border border-sky-200/40">
-                V1.0.0 • DRP PDF → Excel (.xlsx)
+                V1.0.1 • DRP PDF → Excel (.xlsx)
               </span>
             </div>
             <p class="text-xs text-sky-100/85">
@@ -597,7 +597,7 @@
 
     <footer class="bg-white border-t border-sky-200 py-4 px-6 text-xs text-slate-500">
       <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
-        <span>Si-RekomTPP Kabupaten Barito Kuala (V1.0.0) • Copyright © 2026 Wahidin Ilmi, TPP Kec. Wanaraya</span>
+        <span>Si-RekomTPP Kabupaten Barito Kuala (V1.0.1) • Copyright © 2026 Wahidin Ilmi, TPP Kec. Wanaraya</span>
         <span>Pemrosesan PDF, Import Excel & pembuatan file Excel (.xlsx) berjalan 100% di browser Anda</span>
       </div>
     </footer>
@@ -609,7 +609,7 @@
         'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    const APP_VERSION = 'V1.0.0';
+    const APP_VERSION = 'V1.0.1';
     const STORAGE_KEY = 'si_rekom_tpp_batola_v1_0_0_state';
     const AUTH_STORAGE_KEY = 'si_rekom_tpp_batola_v1_0_0_auth';
 
@@ -708,6 +708,17 @@
       if (p.includes('PLD')) return 'PLD';
       if (p.includes('PD')) return 'PD';
       return rawPos.trim();
+    }
+
+    function hasValidNoSk(val) {
+      return val !== '' && val !== null && val !== undefined && String(val).trim() !== '';
+    }
+
+    function parseNoSkValue(val) {
+      if (!hasValidNoSk(val)) return '';
+      const trimmed = String(val).trim();
+      const num = Number(trimmed);
+      return !isNaN(num) ? num : trimmed;
     }
 
     function setCloudSyncBadge(text, isError = false) {
@@ -955,7 +966,7 @@
             }));
             parsed.masterSk = Array.isArray(parsed.masterSk)
               ? parsed.masterSk.map((m) => ({
-                  noSk: m.noSk ?? '',
+                  noSk: parseNoSkValue(m.noSk),
                   nama: sanitizeNamaOnly(m.nama, ''),
                   nik: String(m.nik || '').trim(),
                   posisi: normalizePosisiValue(m.posisi || 'PD'),
@@ -997,7 +1008,7 @@
         await sbClient.from('master_sk').delete().not('id', 'is', null);
         if (Array.isArray(items) && items.length > 0) {
           const payload = items.map((m) => ({
-            no_sk: m.noSk === '' || m.noSk === null || m.noSk === undefined ? null : String(m.noSk),
+            no_sk: !hasValidNoSk(m.noSk) ? null : String(m.noSk).trim(),
             nama: sanitizeNamaOnly(m.nama, 'TANPA NAMA'),
             nik: String(m.nik || '').trim(),
             posisi: normalizePosisiValue(m.posisi || 'PD'),
@@ -1020,7 +1031,7 @@
           {
             nama: userObj.nama,
             nik: userObj.nik,
-            no_sk: userObj.noSk ? String(userObj.noSk) : null,
+            no_sk: hasValidNoSk(userObj.noSk) ? String(userObj.noSk).trim() : null,
             posisi: userObj.posisi,
             jabatan: userObj.jabatan,
             password: userObj.password
@@ -1077,7 +1088,7 @@
             id: u.id,
             nama: sanitizeNamaOnly(u.nama),
             nik: String(u.nik || '').trim(),
-            noSk: u.no_sk || '',
+            noSk: parseNoSkValue(u.no_sk),
             posisi: u.posisi || 'PD',
             jabatan: u.jabatan || '',
             password: u.password || ''
@@ -1087,16 +1098,13 @@
         saveAuthState();
 
         if (Array.isArray(skRes.data) && skRes.data.length > 0) {
-          state.masterSk = skRes.data.map((m) => {
-            const numSk = Number(m.no_sk);
-            return {
-              noSk: m.no_sk !== null && m.no_sk !== '' && !isNaN(numSk) ? numSk : (m.no_sk || ''),
-              nama: sanitizeNamaOnly(m.nama, ''),
-              nik: String(m.nik || '').trim(),
-              posisi: normalizePosisiValue(m.posisi || 'PD'),
-              jabatan: String(m.jabatan || '').trim()
-            };
-          });
+          state.masterSk = skRes.data.map((m) => ({
+            noSk: parseNoSkValue(m.no_sk),
+            nama: sanitizeNamaOnly(m.nama, ''),
+            nik: String(m.nik || '').trim(),
+            posisi: normalizePosisiValue(m.posisi || 'PD'),
+            jabatan: String(m.jabatan || '').trim()
+          }));
           state.personnel.forEach((p) => applyMasterSkToRecord(p, true));
           refreshAllAutoKeterangan();
           saveState();
@@ -1142,8 +1150,8 @@
       const matched = matchMasterSk(record.nama, record.nik);
       if (!matched) return false;
 
-      if (overwriteExisting || record.noSk === '' || record.noSk === null || record.noSk === undefined) {
-        record.noSk = matched.noSk !== '' && matched.noSk !== null ? matched.noSk : record.noSk;
+      if (hasValidNoSk(matched.noSk) && (overwriteExisting || !hasValidNoSk(record.noSk))) {
+        record.noSk = parseNoSkValue(matched.noSk);
       }
       if (matched.nama && (overwriteExisting || !record.nama || record.nama === 'TANPA NAMA')) {
         record.nama = sanitizeNamaOnly(matched.nama);
@@ -1224,9 +1232,8 @@
               const jabatanVal = pickField(r, ['Jabatan', 'Jabatan SK', 'Jabatan TPP', 'Uraian Jabatan']);
 
               if (namaVal || nikVal || noSkVal) {
-                const numericNoSk = Number(noSkVal);
                 parsedItems.push({
-                  noSk: !isNaN(numericNoSk) && noSkVal !== '' ? numericNoSk : noSkVal,
+                  noSk: parseNoSkValue(noSkVal),
                   nama: sanitizeNamaOnly(namaVal, 'TANPA NAMA'),
                   nik: nikVal.replace(/\s+/g, ''),
                   posisi: normalizePosisiValue(posisiVal || 'PD'),
@@ -1319,8 +1326,7 @@
           const row = state.masterSk[idx];
           if (!row) return;
           if (field === 'noSk') {
-            const num = Number(e.target.value);
-            row.noSk = !isNaN(num) && String(e.target.value).trim() !== '' ? num : e.target.value.trim();
+            row.noSk = parseNoSkValue(e.target.value);
           } else if (field === 'nama') {
             row.nama = sanitizeNamaOnly(e.target.value);
           } else {
@@ -1681,8 +1687,7 @@
               person.keteranganManual = generateAutoKeterangan(person, state.bulan, state.tahun, state.liburNasionalStr);
             }
           } else if (field === 'noSk') {
-            const num = Number(e.target.value);
-            person.noSk = !isNaN(num) && String(e.target.value).trim() !== '' ? num : e.target.value.trim();
+            person.noSk = parseNoSkValue(e.target.value);
           } else if (field === 'keteranganManual') {
             person.keteranganManual = e.target.value;
             person.isKeteranganEditedManually = true;
@@ -2123,7 +2128,7 @@
 
           const chip = document.createElement('span');
           chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 font-medium';
-          const skLabel = personRecord.noSk !== '' ? `No SK: ${personRecord.noSk}` : (matchedSk ? 'SK Cocok' : 'No SK Kosong');
+          const skLabel = hasValidNoSk(personRecord.noSk) ? `No SK: ${personRecord.noSk}` : (matchedSk ? 'SK Cocok' : 'No SK Kosong');
           chip.textContent = `${file.name} -> ${personRecord.nama} (${skLabel} • ${parsed.hkDrp} HK • ${parsed.jamFormatted})`;
           logDiv.appendChild(chip);
         } catch (err) {
@@ -2141,6 +2146,30 @@
 
       statusBadge.textContent = `Berhasil memuat ${loadedCount}/${files.length} PDF ke tabel`;
       statusBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800';
+    }
+
+    function isKoordinatorKabupatenSession() {
+      if (!authState.session) return false;
+      const jab = String(authState.session.jabatan || '').trim().toLowerCase();
+      return jab.includes('koordinator kabupaten');
+    }
+
+    function getOrderedTapmForSignature() {
+      const masterTapm = (state.masterSk || []).filter(
+        (m) => normalizePosisiValue(m.posisi) === 'TAPM Kab/Kota'
+      );
+
+      if (masterTapm.length === 0) {
+        return [];
+      }
+
+      const isKorkabItem = (item) =>
+        String(item.jabatan || '').trim().toLowerCase().includes('koordinator kabupaten');
+
+      const korkabItems = masterTapm.filter(isKorkabItem);
+      const otherTapmItems = masterTapm.filter((item) => !isKorkabItem(item));
+
+      return [...korkabItems, ...otherTapmItems];
     }
 
     async function exportToExcel() {
@@ -2179,8 +2208,11 @@
         views: [{ showGridLines: true }]
       });
 
+      const isKorkab = isKoordinatorKabupatenSession();
       const titleText = 'REKOMENDASI PEMBAYARAN HONORARIUM DAN BIAYA OPERASIONAL TPP';
-      const subTitleText = `KECAMATAN ${state.kecamatan.toUpperCase()}, BULAN ${state.bulan.toUpperCase()} ${state.tahun}`;
+      const subTitleText = isKorkab
+        ? `KABUPATEN BARITO KUALA, BULAN ${state.bulan.toUpperCase()} ${state.tahun}`
+        : `KECAMATAN ${state.kecamatan.toUpperCase()}, BULAN ${state.bulan.toUpperCase()} ${state.tahun}`;
 
       wsRekom.mergeCells('B2:AE2');
       wsRekom.getCell('B2').value = titleText;
@@ -2321,7 +2353,7 @@
         const cleanNama = sanitizeNamaOnly(p.nama);
         const metrics = computeRowMetrics(p, state.hkEfektif);
 
-        const rawNoSk = p.noSk !== '' && p.noSk !== null && p.noSk !== undefined ? p.noSk : '';
+        const rawNoSk = hasValidNoSk(p.noSk) ? p.noSk : '';
         const parsedNumSk = Number(rawNoSk);
         const finalNoSk = rawNoSk === '' ? null : (!isNaN(parsedNumSk) ? parsedNumSk : String(rawNoSk));
 
@@ -2445,24 +2477,41 @@
       }
 
       const signStartRow = dataEndRow + 3;
-      wsRekom.getCell(`AG${signStartRow}`).value = 'Pendamping Desa';
-      wsRekom.getCell(`AG${signStartRow + 1}`).value = `Kecamatan ${state.kecamatan}`;
-      wsRekom.getCell(`AG${signStartRow + 3}`).value = 'Nama';
+      if (isKorkab) {
+        wsRekom.getCell(`AG${signStartRow}`).value = 'TAPM Kabupaten/Kota';
+        wsRekom.getCell(`AG${signStartRow}`).font = { bold: true, size: 10 };
+        wsRekom.getCell(`AG${signStartRow + 1}`).value = 'Kabupaten Barito Kuala';
+        wsRekom.getCell(`AG${signStartRow + 1}`).font = { bold: true, size: 10 };
+        wsRekom.getCell(`AG${signStartRow + 3}`).value = 'Nama:';
 
-      const pdList = state.personnel.filter((p) => (p.posisi || '').toUpperCase() === 'PD');
-      if (pdList.length > 0) {
-        pdList.forEach((pd, i) => {
-          wsRekom.getCell(`AG${signStartRow + 5 + i * 2}`).value = `${i + 1}. ${sanitizeNamaOnly(pd.nama)}`;
-        });
+        const orderedTapm = getOrderedTapmForSignature();
+        if (orderedTapm.length > 0) {
+          orderedTapm.forEach((tapm, i) => {
+            wsRekom.getCell(`AG${signStartRow + 5 + i * 2}`).value = `${i + 1}. ${sanitizeNamaOnly(tapm.nama)}`;
+          });
+        } else {
+          wsRekom.getCell(`AG${signStartRow + 5}`).value = '1. ....................';
+        }
       } else {
-        wsRekom.getCell(`AG${signStartRow + 5}`).value = '1. ....................';
+        wsRekom.getCell(`AG${signStartRow}`).value = 'Pendamping Desa';
+        wsRekom.getCell(`AG${signStartRow + 1}`).value = `Kecamatan ${state.kecamatan}`;
+        wsRekom.getCell(`AG${signStartRow + 3}`).value = 'Nama';
+
+        const pdList = state.personnel.filter((p) => (p.posisi || '').toUpperCase() === 'PD');
+        if (pdList.length > 0) {
+          pdList.forEach((pd, i) => {
+            wsRekom.getCell(`AG${signStartRow + 5 + i * 2}`).value = `${i + 1}. ${sanitizeNamaOnly(pd.nama)}`;
+          });
+        } else {
+          wsRekom.getCell(`AG${signStartRow + 5}`).value = '1. ....................';
+        }
       }
 
       const colWidths = {
         B: 8, C: 11, D: 24, E: 20, F: 18, G: 10, H: 12, I: 12,
         J: 12, K: 12, L: 11, M: 12, N: 12, O: 2, P: 12, Q: 12,
         R: 12, S: 13, T: 12, U: 18, V: 2, W: 18, X: 2, Y: 2,
-        Z: 12, AA: 2, AB: 16, AC: 11, AD: 22, AE: 48, AF: 16, AG: 26
+        Z: 12, AA: 2, AB: 16, AC: 11, AD: 22, AE: 48, AF: 16, AG: 28
       };
       Object.entries(colWidths).forEach(([col, w]) => {
         wsRekom.getColumn(col).width = w;
@@ -2585,8 +2634,9 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       const bulanShort = state.bulan.slice(0, 3).charAt(0).toUpperCase() + state.bulan.slice(1, 3).toLowerCase();
+      const wilayahFileLabel = isKorkab ? 'KAB_BARITO_KUALA' : state.kecamatan.toUpperCase();
       a.href = url;
-      a.download = `Form Rekom Gaji (PD, PLD) - ${bulanShort}_${state.kecamatan.toUpperCase()}. ${state.tahun}.xlsx`;
+      a.download = `Form Rekom Gaji (PD, PLD) - ${bulanShort}_${wilayahFileLabel}. ${state.tahun}.xlsx`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -2643,11 +2693,15 @@
 
     document.getElementById('formRegisterTab').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (sbClient) {
+        await initCloudSync();
+      }
+
       const posisi = document.getElementById('regPosisi').value;
       const jabatan = document.getElementById('regJabatan').value;
       const nama = sanitizeNamaOnly(document.getElementById('regNama').value, '');
       const nik = document.getElementById('regNik').value.trim();
-      const noSk = document.getElementById('regNoSk').value.trim();
+      const inputNoSk = document.getElementById('regNoSk').value.trim();
       const password = document.getElementById('regPassword').value;
 
       if (!isAllowedNewRegistration(posisi, jabatan)) {
@@ -2670,11 +2724,23 @@
         return;
       }
 
+      const existingSkIdx = state.masterSk.findIndex(
+        (m) => String(m.nik || '').trim() === nik || normalizeNameForMatch(m.nama) === normalizeNameForMatch(nama)
+      );
+      const existingSkRow = existingSkIdx >= 0 ? state.masterSk[existingSkIdx] : null;
+
+      // Pertahankan No SK yang sudah ada di Master SK apabila kolom No SK pada form pendaftaran dikosongkan
+      const resolvedNoSk = hasValidNoSk(inputNoSk)
+        ? parseNoSkValue(inputNoSk)
+        : (existingSkRow && hasValidNoSk(existingSkRow.noSk) ? parseNoSkValue(existingSkRow.noSk) : '');
+
+      const resolvedNama = existingSkRow && existingSkRow.nama ? sanitizeNamaOnly(existingSkRow.nama) : nama;
+
       const newUser = {
         id: 'u-' + Date.now(),
-        nama,
+        nama: resolvedNama,
         nik,
-        noSk,
+        noSk: resolvedNoSk,
         posisi,
         jabatan,
         password
@@ -2684,18 +2750,19 @@
       // Pastikan tidak langsung masuk aplikasi, melainkan kembali ke menu Tab 1 (Login)
       authState.session = null;
 
-      const existingSkIdx = state.masterSk.findIndex(
-        (m) => String(m.nik || '').trim() === nik || normalizeNameForMatch(m.nama) === normalizeNameForMatch(nama)
-      );
       const skEntry = {
-        noSk: noSk !== '' && !isNaN(Number(noSk)) ? Number(noSk) : noSk,
-        nama,
+        noSk: resolvedNoSk,
+        nama: resolvedNama,
         nik,
         posisi,
         jabatan
       };
       if (existingSkIdx >= 0) {
-        state.masterSk[existingSkIdx] = { ...state.masterSk[existingSkIdx], ...skEntry };
+        state.masterSk[existingSkIdx] = {
+          ...existingSkRow,
+          ...skEntry,
+          noSk: resolvedNoSk
+        };
       } else {
         state.masterSk.push(skEntry);
       }
