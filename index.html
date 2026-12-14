@@ -75,13 +75,13 @@
       <!-- 3 Tabs Navigation -->
       <div class="grid grid-cols-3 border-b border-sky-200 bg-sky-50/70 text-xs font-bold">
         <button id="tabBtnLogin" type="button" data-auth-tab="login" class="py-3 px-2 text-center bg-white text-sky-800 border-b-2 border-sky-600 cursor-pointer transition">
-          1. Login
+1. Login
         </button>
         <button id="tabBtnRegister" type="button" data-auth-tab="register" class="py-3 px-2 text-center text-slate-600 hover:text-sky-800 border-b-2 border-transparent cursor-pointer transition">
-          2. Daftar Baru
+2. Daftar Baru
         </button>
         <button id="tabBtnAdmin" type="button" data-auth-tab="admin" class="py-3 px-2 text-center text-slate-600 hover:text-sky-800 border-b-2 border-transparent cursor-pointer transition">
-          3. Admin
+3. Admin
         </button>
       </div>
 
@@ -549,7 +549,7 @@
         <div class="bg-white rounded-xl border border-sky-200 p-4">
           <p class="text-xs font-semibold text-sky-800/80">Dibayar Penuh</p>
           <p id="statDibayarPenuh" class="text-2xl font-extrabold text-sky-600 mt-1">0</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">HK ≥ HK Efektif, JK ≥ 140j, KL ≥ Min</p>
+          <p id="statRoleBreakdownFull" class="text-[11px] text-slate-500 mt-0.5">HK ≥ HK Efektif, JK ≥ 140j, KL ≥ Min</p>
         </div>
         <div class="bg-white rounded-xl border border-sky-200 p-4">
           <p class="text-xs font-semibold text-sky-800/80">Dibayar Sebagian</p>
@@ -818,14 +818,14 @@
     function sanitizeNamaOnly(rawName, fallbackName = 'TANPA NAMA') {
       let cleaned = String(rawName || '').trim();
       cleaned = cleaned
-        .replace(/Provinsi\s*:.*$/i, '')
-        .replace(/Kabupaten\/Kota\s*:.*$/i, '')
-        .replace(/Kabupaten\s*:.*$/i, '')
-        .replace(/Kecamatan\s*:.*$/i, '')
-        .replace(/Desa\s*:.*$/i, '')
-        .replace(/Posisi\s*:.*$/i, '')
-        .replace(/NIK\s*:.*$/i, '')
-        .replace(/Periode\s*:.*$/i, '')
+        .replace(/\bProvinsi\s*:.*$/i, '')
+        .replace(/\bKabupaten\/Kota\s*:.*$/i, '')
+        .replace(/\bKabupaten\s*:.*$/i, '')
+        .replace(/\bKecamatan\s*:.*$/i, '')
+        .replace(/\bDesa\s*:.*$/i, '')
+        .replace(/\bPosisi\s*:.*$/i, '')
+        .replace(/\bNIK\s*:.*$/i, '')
+        .replace(/\bPeriode\s*:.*$/i, '')
         .trim();
       return cleaned || fallbackName;
     }
@@ -834,7 +834,7 @@
       return sanitizeNamaOnly(name)
         .toUpperCase()
         .replace(/[.,]/g, ' ')
-        .replace(/(S\.?PD|S\.?E|S\.?IP|S\.?SOS|S\.?T|S\.?KOM|S\.?H|M\.?A|M\.?PD|M\.?SI|M\.?M|M\.?E|A\.?MD|SH|ST|SE|MA|MM)/gi, ' ')
+        .replace(/\b(S\.?PD|S\.?E|S\.?IP|S\.?SOS|S\.?T|S\.?KOM|S\.?H|M\.?A|M\.?PD|M\.?SI|M\.?M|M\.?E|A\.?MD|SH|ST|SE|MA|MM)\b/gi, ' ')
         .replace(/[^A-Z\s]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
@@ -2519,29 +2519,20 @@
         const pageLines = sortedYs.map((y) =>
           linesMap.get(y).sort((a, b) => a.x - b.x).map((it) => it.str).join(' ')
         );
-        fullText += pageLines.join('
-') + '
-';
+        fullText += pageLines.join('\n') + '\n';
       }
       return fullText;
     }
 
     function parseKemendesaDrpText(rawText, fallbackFileName = '') {
-      const text = rawText.replace(/
-/g, '
-');
+      const text = rawText.replace(/\r/g, '\n');
 
-      const namaMatch = text.match(/Nama:\s*([^
-]+)/i);
+      const namaMatch = text.match(/Nama:\s*([^\n]+)/i);
       const nikMatch = text.match(/NIK:\s*(\d{10,20})/i);
-      const posisiMatch = text.match(/Posisi:\s*(PD|PLD|TAPM[^
-]*)/i);
-      const jabatanMatch = text.match(/Jabatan:\s*([^
-]+)/i);
-      const kabMatch = text.match(/Kabupaten\/Kota:\s*([^
-]+)/i);
-      const kecMatch = text.match(/Kecamatan:\s*([^
-]+)/i);
+      const posisiMatch = text.match(/Posisi:\s*(PD|PLD|TAPM[^\n]*)/i);
+      const jabatanMatch = text.match(/Jabatan:\s*([^\n]+)/i);
+      const kabMatch = text.match(/Kabupaten\/Kota:\s*([^\n]+)/i);
+      const kecMatch = text.match(/Kecamatan:\s*([^\n]+)/i);
       const periodeMatch = text.match(/Periode:\s*([A-Za-z]+)\s+(\d{4})/i);
 
       const fallbackName = fallbackFileName.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim();
@@ -2874,13 +2865,9 @@
           }
 
           alert(
-            `Download Rekom Excel Se-Kabupaten (${state.bulan} ${state.tahun}) dikunci.
-` +
-            `Syarat: Seluruh ${summary.totalKecamatan} kecamatan harus sudah mengirim dan divalidasi oleh Koordinator Kabupaten (${summary.sudahValidasi.length}/${summary.totalKecamatan} tervalidasi).
-
-` +
-            pesanDetail.join('
-')
+            `Download Rekom Excel Se-Kabupaten (${state.bulan} ${state.tahun}) dikunci.\n` +
+            `Syarat: Seluruh ${summary.totalKecamatan} kecamatan harus sudah mengirim dan divalidasi oleh Koordinator Kabupaten (${summary.sudahValidasi.length}/${summary.totalKecamatan} tervalidasi).\n\n` +
+            pesanDetail.join('\n')
           );
           return;
         }
@@ -2972,54 +2959,37 @@
         E: 'NIK',
         F: 'Lokasi Tugas (Sesuai SK)',
         G: 'Posisi',
-        H: 'Jumlah Hari Kerja Efektif di Bulan Berjalan
-( Hari )',
-        I: 'Jumlah Hari Kerja Sesuai DRP
-(Hari)',
+        H: 'Jumlah Hari Kerja Efektif di Bulan Berjalan\n( Hari )',
+        I: 'Jumlah Hari Kerja Sesuai DRP\n(Hari)',
         J: 'Kunjungan Lapangan',
         Q: 'Aktivitas Biasa',
-        S: 'Total Hari Kerja Hasil Verval
-(Hari)',
-        T: 'Jumlah Kekurangan Hari Kerja Hasil Verval
-(Hari)',
+        S: 'Total Hari Kerja Hasil Verval\n(Hari)',
+        T: 'Jumlah Kekurangan Hari Kerja Hasil Verval\n(Hari)',
         U: 'Jam Kerja',
         AB: 'Cuti/Izin',
-        AD: 'Rekomendasi:
-1. Dibayar Penuh
-2. Dibayar Sebagian
-3. Dibayar Honornya Saja
-4. Tidak Dibayar',
+        AD: 'Rekomendasi:\n1. Dibayar Penuh\n2. Dibayar Sebagian\n3. Dibayar Honornya Saja\n4. Tidak Dibayar',
         AE: 'Keterangan',
         AF: 'Alasan Nonaktif',
         AG: 'Tgl Nonaktif'
       };
 
       const headersRow6 = {
-        J: 'Jumlah Hari Sesuai DRP
-( Hari )',
-        K: 'Jumlah Hari Hasil Verval
-( Hari )',
+        J: 'Jumlah Hari Sesuai DRP\n( Hari )',
+        K: 'Jumlah Hari Hasil Verval\n( Hari )',
         L: 'Surat Tugas/Undangan',
         M: 'Jlh Hari Sesuai ST/Undangan',
         N: 'Minimal Hari yang Harus Terpenuhi (Hari)',
         O: 'Dummy',
-        P: 'Jumlah Kekurangan Hari Hasil Verval
-( Hari )',
-        Q: 'Jumlah Hari Sesuai DRP
-( Hari )',
-        R: 'Jumlah Hari Hasil Verval
-( Hari )',
-        U: 'Jumlah Sesuai DRP
-( …. Jam, ….. Menit)',
-        W: 'Jumlah Hasil Verval
-( …. Jam, ….. Menit)',
+        P: 'Jumlah Kekurangan Hari Hasil Verval\n( Hari )',
+        Q: 'Jumlah Hari Sesuai DRP\n( Hari )',
+        R: 'Jumlah Hari Hasil Verval\n( Hari )',
+        U: 'Jumlah Sesuai DRP\n( …. Jam, ….. Menit)',
+        W: 'Jumlah Hasil Verval\n( …. Jam, ….. Menit)',
         Y: 'Dummy',
-        Z: 'Jumlah Kekurangan Hasil Verval
-(Jam)',
+        Z: 'Jumlah Kekurangan Hasil Verval\n(Jam)',
         AA: 'Dummy',
         AB: 'Jenis Cuti/Izin',
-        AC: 'Jumlah Hari
-(Hari)'
+        AC: 'Jumlah Hari\n(Hari)'
       };
 
       Object.entries(headersRow5).forEach(([col, val]) => {
