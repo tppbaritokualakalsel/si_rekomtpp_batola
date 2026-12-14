@@ -1084,12 +1084,13 @@
       return isPdKorcam || isTapmKorkab;
     }
 
-    let state = loadState();
+    let state = null;
+    state = loadState();
 
     function loadState(existingMasterSk = null) {
       const preservedMasterSk = Array.isArray(existingMasterSk)
         ? existingMasterSk
-        : (typeof state !== 'undefined' && Array.isArray(state.masterSk) ? state.masterSk : []);
+        : (state && Array.isArray(state.masterSk) ? state.masterSk : []);
 
       try {
         const scopedKey = getUserScopedStorageKey();
