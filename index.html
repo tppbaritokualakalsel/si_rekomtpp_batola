@@ -42,7 +42,7 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- LOGIN OVERLAY -->
+  <!-- LOGIN OVERLAY (LOGIN, DAFTAR BARU & ADMIN) -->
   <div id="loginOverlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm hidden">
     <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-gradient-to-r from-sky-900 via-sky-800 to-teal-700 px-6 py-5 text-white">
@@ -51,16 +51,33 @@
             TPP
           </div>
           <div>
-            <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-emerald-400/20 text-emerald-200 border border-emerald-300/30 px-2 py-0.5 rounded-full mb-1">
-              Portal Akses • V1.0.3
-            </span>
             <h2 class="text-lg font-extrabold leading-tight">Si-RekomTPP Barito Kuala</h2>
-            <p class="text-xs text-sky-100 mt-0.5">Masuk menggunakan akun Pendamping Desa / Admin</p>
+            <p class="text-xs text-sky-100 mt-0.5">Portal Akses Pengguna & Admin</p>
           </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5 mt-4 bg-slate-950/25 p-1 rounded-xl">
+          <button type="button" id="tabLoginMode" data-auth-tab="login"
+            class="auth-tab-btn py-1.5 px-2 rounded-lg text-xs font-bold bg-white text-sky-950 shadow-sm transition cursor-pointer">
+            Login
+          </button>
+          <button type="button" id="tabRegisterMode" data-auth-tab="register"
+            class="auth-tab-btn py-1.5 px-2 rounded-lg text-xs font-bold text-sky-100 hover:bg-white/10 transition cursor-pointer">
+            Daftar Baru
+          </button>
+          <button type="button" id="tabAdminMode" data-auth-tab="admin"
+            class="auth-tab-btn py-1.5 px-2 rounded-lg text-xs font-bold text-sky-100 hover:bg-white/10 transition cursor-pointer">
+            Admin
+          </button>
         </div>
       </div>
 
+      <!-- FORM LOGIN & ADMIN -->
       <form id="loginForm" class="p-6 space-y-4">
+        <div id="adminHintBox" class="hidden rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 font-medium">
+          Masuk menggunakan akun ber-role <strong>Admin</strong> untuk mengelola Master Data Nomor SK.
+        </div>
+
         <div>
           <label for="loginUsername" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
             Username
@@ -70,7 +87,7 @@
             type="text"
             autocomplete="username"
             required
-            placeholder="Masukkan username Anda"
+            placeholder="Masukkan username"
             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-sky-600 focus:ring-2 focus:ring-sky-600/20 outline-none"
           />
         </div>
@@ -84,7 +101,7 @@
             type="password"
             autocomplete="current-password"
             required
-            placeholder="Masukkan password Anda"
+            placeholder="Masukkan password"
             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-sky-600 focus:ring-2 focus:ring-sky-600/20 outline-none"
           />
         </div>
@@ -98,10 +115,85 @@
         >
           Masuk ke Sistem
         </button>
+      </form>
 
-        <p class="text-[11px] text-slate-400 text-center leading-relaxed">
-          Hak akses menu dan wilayah kerja otomatis menyesuaikan profil akun yang terdaftar.
-        </p>
+      <!-- FORM DAFTAR BARU -->
+      <form id="registerForm" class="p-6 space-y-3.5 hidden">
+        <div>
+          <label for="regNama" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+            Nama Lengkap
+          </label>
+          <input
+            id="regNama"
+            type="text"
+            required
+            placeholder="Nama lengkap sesuai SK/DRP"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-800 focus:border-sky-600 outline-none"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="regUsername" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+              Username
+            </label>
+            <input
+              id="regUsername"
+              type="text"
+              required
+              placeholder="Username login"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-800 focus:border-sky-600 outline-none"
+            />
+          </div>
+
+          <div>
+            <label for="regPassword" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+              Password
+            </label>
+            <input
+              id="regPassword"
+              type="password"
+              required
+              placeholder="Buat password"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-800 focus:border-sky-600 outline-none"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="regRole" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+              Peran / Jabatan
+            </label>
+            <select
+              id="regRole"
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-sky-600 outline-none"
+            >
+              <option value="korcam">Koordinator Kecamatan</option>
+              <option value="korkab">Koordinator Kabupaten</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="regKecamatan" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+              Kecamatan
+            </label>
+            <select
+              id="regKecamatan"
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-sky-600 outline-none"
+            ></select>
+          </div>
+        </div>
+
+        <div id="registerFeedbackBox" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-semibold"></div>
+
+        <button
+          type="submit"
+          id="btnRegisterSubmit"
+          class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-2.5 px-4 shadow-sm transition cursor-pointer"
+        >
+          Daftar Akun Baru
+        </button>
       </form>
     </div>
   </div>
@@ -264,7 +356,7 @@
           </div>
           <p class="text-xs text-slate-500 mt-1">
             Periode aktif: <strong id="korkabPeriodeLabel" class="text-slate-700">NOVEMBER 2026</strong> •
-            Klik kartu kecamatan berstatus <strong>Sudah Kirim</strong> untuk memeriksa & memvalidasi rekomendasinya. Hanya kecamatan tervalidasi yang masuk ke file Excel.
+            Klik kartu kecamatan berstatus <strong>Perlu Validasi</strong> atau <strong>Tervalidasi</strong> untuk memeriksa & memvalidasi rekomendasinya. Hanya kecamatan tervalidasi yang masuk ke file Excel.
           </p>
         </div>
 
@@ -622,7 +714,7 @@
 
     const SUPABASE_URL = 'https://iitmmtcbeonndlmnpgya.supabase.co';
     const SUPABASE_ANON_KEY =
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlpdG1tdGNiZW9ubmRsbW5wZ3lhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTYyMzMsImV4cCI6MjExMjU3MjIzM30.vlUHN3Wt8pkClqMKZ4LMKEgiTc9B7kR535uA-l2TGKw';
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlpdG1tdGNiZW9ubmRsbW5wZ3lhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ1NzkxOTQsImV4cCI6MjA5MDE1NTE5NH0.hQ2L6-k1dJ91YEQc87-o5W_U25J147727q6N801a94U';
 
     const sbClient =
       window.supabase && typeof window.supabase.createClient === 'function'
@@ -669,6 +761,7 @@
       profile: null
     };
 
+    let currentAuthTab = 'login';
     let masterSkList = loadMasterSk();
     let state = loadState();
     let countySubmissionsCache = [];
@@ -840,6 +933,63 @@
       }
     }
 
+    function populateRegisterKecamatan() {
+      const sel = document.getElementById('regKecamatan');
+      if (!sel) return;
+      sel.innerHTML = '';
+      KECAMATAN_OPTIONS.forEach((kec) => {
+        const opt = document.createElement('option');
+        opt.value = kec;
+        opt.textContent = kec;
+        sel.appendChild(opt);
+      });
+      if ([...sel.options].some((o) => o.value === 'Wanaraya')) {
+        sel.value = 'Wanaraya';
+      }
+    }
+
+    function switchAuthTab(tabName) {
+      currentAuthTab = tabName;
+      const loginForm = document.getElementById('loginForm');
+      const registerForm = document.getElementById('registerForm');
+      const adminHint = document.getElementById('adminHintBox');
+      const userInput = document.getElementById('loginUsername');
+      const errBox = document.getElementById('loginErrorBox');
+      const regBox = document.getElementById('registerFeedbackBox');
+
+      document.querySelectorAll('.auth-tab-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-auth-tab') === tabName;
+        btn.className = active
+          ? 'auth-tab-btn py-1.5 px-2 rounded-lg text-xs font-bold bg-white text-sky-950 shadow-sm transition cursor-pointer'
+          : 'auth-tab-btn py-1.5 px-2 rounded-lg text-xs font-bold text-sky-100 hover:bg-white/10 transition cursor-pointer';
+      });
+
+      if (errBox) {
+        errBox.classList.add('hidden');
+        errBox.textContent = '';
+      }
+      if (regBox) {
+        regBox.classList.add('hidden');
+        regBox.textContent = '';
+      }
+
+      if (tabName === 'register') {
+        loginForm?.classList.add('hidden');
+        registerForm?.classList.remove('hidden');
+      } else {
+        registerForm?.classList.add('hidden');
+        loginForm?.classList.remove('hidden');
+        if (tabName === 'admin') {
+          adminHint?.classList.remove('hidden');
+          if (userInput && !userInput.value.trim()) {
+            userInput.value = 'admin';
+          }
+        } else {
+          adminHint?.classList.add('hidden');
+        }
+      }
+    }
+
     function isKoordinatorKabupatenSession() {
       const jabatan = String(authState.session?.jabatan || authState.profile?.jabatan || '').toLowerCase();
       const role = String(authState.session?.role || authState.profile?.role || '').toLowerCase();
@@ -869,7 +1019,7 @@
       const displayName = session.nama || session.username || 'Pengguna';
       const jabatanLabel = session.jabatan ? ` (${session.jabatan})` : '';
       if (badgeEl) {
-        badgeEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-300"></span><span>${displayName}${jabatanLabel}</span>`;
+        badgeEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-300"></span><span>${escapeHtml(displayName)}${escapeHtml(jabatanLabel)}</span>`;
       }
 
       const isAdmin = session.role === 'admin';
@@ -942,7 +1092,10 @@
       }
     }
 
-    function showLoginOverlay(message = '') {
+    function showLoginOverlay(message = '', tabName = null) {
+      if (tabName) {
+        switchAuthTab(tabName);
+      }
       const overlay = document.getElementById('loginOverlay');
       const errBox = document.getElementById('loginErrorBox');
       if (errBox) {
@@ -997,6 +1150,11 @@
         throw new Error('Password salah.');
       }
 
+      const roleNorm = String(userRow.role || 'user').toLowerCase();
+      if (currentAuthTab === 'admin' && roleNorm !== 'admin') {
+        throw new Error('Akun ini bukan akun Admin.');
+      }
+
       let kecamatanList = [];
       if (Array.isArray(userRow.kecamatan_list)) {
         kecamatanList = userRow.kecamatan_list.map((x) => String(x).trim()).filter(Boolean);
@@ -1025,7 +1183,7 @@
         username: userRow.username,
         nama: userRow.nama_lengkap || userRow.nama || userRow.username,
         jabatan: userRow.jabatan || '',
-        role: (userRow.role || 'user').toLowerCase(),
+        role: roleNorm,
         kecamatanList
       };
     }
@@ -1045,6 +1203,7 @@
       } catch (e) {
         console.warn('Sesi lokal tidak valid:', e);
       }
+      switchAuthTab('login');
       showLoginOverlay();
     }
 
@@ -2282,6 +2441,12 @@
       XLSX.writeFile(wb, fileName);
     }
 
+    document.querySelectorAll('.auth-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        switchAuthTab(btn.getAttribute('data-auth-tab') || 'login');
+      });
+    });
+
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const usernameInput = document.getElementById('loginUsername').value;
@@ -2315,10 +2480,73 @@
       }
     });
 
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const regBox = document.getElementById('registerFeedbackBox');
+      const btn = document.getElementById('btnRegisterSubmit');
+      const nama = document.getElementById('regNama').value.trim();
+      const username = document.getElementById('regUsername').value.trim().toLowerCase();
+      const password = document.getElementById('regPassword').value;
+      const role = document.getElementById('regRole').value;
+      const kecamatan = document.getElementById('regKecamatan').value;
+
+      if (!sbClient) {
+        if (regBox) {
+          regBox.className = 'rounded-xl border border-rose-200 bg-rose-50 text-rose-700 px-3.5 py-2.5 text-xs font-semibold';
+          regBox.textContent = 'Koneksi Supabase belum tersedia.';
+          regBox.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Mendaftarkan...';
+      }
+
+      try {
+        const jabatan = role === 'korkab' ? 'Koordinator Kabupaten' : 'Koordinator Kecamatan';
+        const { error } = await sbClient
+          .from('app_users')
+          .insert({
+            username,
+            password,
+            nama_lengkap: nama,
+            jabatan,
+            role,
+            kecamatan: role === 'korkab' ? '' : kecamatan,
+            kecamatan_list: role === 'korkab' ? '' : kecamatan,
+            is_active: true
+          });
+
+        if (error) throw error;
+
+        if (regBox) {
+          regBox.className = 'rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 px-3.5 py-2.5 text-xs font-semibold';
+          regBox.textContent = `Akun "${username}" berhasil didaftarkan. Silakan pindah ke tab Login untuk masuk.`;
+          regBox.classList.remove('hidden');
+        }
+        document.getElementById('registerForm').reset();
+        populateRegisterKecamatan();
+      } catch (err) {
+        if (regBox) {
+          regBox.className = 'rounded-xl border border-rose-200 bg-rose-50 text-rose-700 px-3.5 py-2.5 text-xs font-semibold';
+          regBox.textContent = 'Gagal mendaftar: ' + (err.message || err);
+          regBox.classList.remove('hidden');
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Daftar Akun Baru';
+        }
+      }
+    });
+
     document.getElementById('btnLogout').addEventListener('click', () => {
       authState.session = null;
       localStorage.removeItem(AUTH_SESSION_KEY);
       document.getElementById('loginPassword').value = '';
+      switchAuthTab('login');
       showLoginOverlay();
     });
 
@@ -2478,6 +2706,7 @@
 
     document.getElementById('btnExportExcel').addEventListener('click', exportToExcel);
 
+    populateRegisterKecamatan();
     renderAll();
     initAuthSession();
   </script>
