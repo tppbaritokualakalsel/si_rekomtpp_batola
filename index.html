@@ -56,7 +56,7 @@
       <div class="bg-sky-700 text-white px-6 py-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="flex items-center gap-3">
-            <div class="h-11 w-15 rounded-xl bg-white p-1.5 shadow-sx flex items-center justify-center shrink-0">
+            <div class="h-11 w-15 rounded-xl bg-white p-1.5 shadow-xs flex items-center justify-center shrink-0">
               <img
                 src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhVVQ6P6m72JKZlDF7lCFRuwFosWR7KFBHasryk3mYza9nt-Aaej_qNYQ3KLzJhNPOsD51RrPrU95_CEYy9-nI-Yf82yDH-KycDzh9ZSBfvIICcRbSM38BRQMHRB7aCO9KUy2oDH-bADZXJyO98geFdSj9tcwOgNpbiU0-kkXU1sSObhQRUDkcyAY1fXCVj/s919/Pendamping%20Desa.png"
                 alt="Logo TPP"
@@ -75,13 +75,13 @@
       <!-- 3 Tabs Navigation -->
       <div class="grid grid-cols-3 border-b border-sky-200 bg-sky-50/70 text-xs font-bold">
         <button id="tabBtnLogin" type="button" data-auth-tab="login" class="py-3 px-2 text-center bg-white text-sky-800 border-b-2 border-sky-600 cursor-pointer transition">
-1. Login
+          1. Login
         </button>
         <button id="tabBtnRegister" type="button" data-auth-tab="register" class="py-3 px-2 text-center text-slate-600 hover:text-sky-800 border-b-2 border-transparent cursor-pointer transition">
-2. Daftar Baru
+          2. Daftar Baru
         </button>
         <button id="tabBtnAdmin" type="button" data-auth-tab="admin" class="py-3 px-2 text-center text-slate-600 hover:text-sky-800 border-b-2 border-transparent cursor-pointer transition">
-3. Admin
+          3. Admin
         </button>
       </div>
 
@@ -174,7 +174,7 @@
 
       <!-- Versi Aplikasi & Copyright -->
       <div class="px-6 py-3.5 bg-sky-50/90 border-t border-sky-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
-        <span>Versi Aplikasi: <strong id="appVersionLabel" class="text-sky-950">V1.0.2</strong> • <span id="cloudSyncStatus" class="text-emerald-700 font-semibold">Cloud Aktif</span></span>
+        <span>Versi Aplikasi: <strong id="appVersionLabel" class="text-sky-950">V1.0.3</strong> • <span id="cloudSyncStatus" class="text-emerald-700 font-semibold">Cloud Aktif</span></span>
         <span>Copyright © 2026 <strong>Wahidin Ilmi, TPP Kec. Wanaraya</strong></span>
       </div>
     </div>
@@ -192,7 +192,7 @@
             <div class="flex items-center gap-2">
               <h1 class="text-base sm:text-lg font-bold tracking-tight">Panel Administrator — Si-RekomTPP</h1>
               <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-300/20 text-amber-200 border border-amber-300/40">
-                V1.0.2 • Mode Admin
+                V1.0.3 • Mode Admin
               </span>
             </div>
             <p class="text-xs text-sky-200/85">
@@ -337,7 +337,7 @@
 
     <footer class="bg-white border-t border-sky-200 py-4 px-6 text-xs text-slate-500">
       <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
-        <span>Si-RekomTPP Kabupaten Barito Kuala (V1.0.2) • Copyright © 2026 Wahidin Ilmi, TPP Kec. Wanaraya</span>
+        <span>Si-RekomTPP Kabupaten Barito Kuala (V1.0.3) • Copyright © 2026 Wahidin Ilmi, TPP Kec. Wanaraya</span>
         <span>Panel Administrasi Master Data SK & Akun</span>
       </div>
     </footer>
@@ -356,7 +356,7 @@
             <div class="flex items-center gap-2">
               <h1 class="text-base sm:text-lg font-bold tracking-tight">Si-RekomTPP Barito Kuala</h1>
               <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-100/20 text-sky-100 border border-sky-200/40">
-                V1.0.2 • DRP PDF → Excel (.xlsx)
+                V1.0.3 • DRP PDF → Excel (.xlsx)
               </span>
             </div>
             <p class="text-xs text-sky-100/85">
@@ -404,14 +404,14 @@
                 Monitoring Pengiriman Rekomendasi 17 Kecamatan Barito Kuala
               </h2>
               <span id="korkabSentCounterBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300">
-                0 / 17 Kecamatan Mengirim
+                0 / 17 Kecamatan Tervalidasi
               </span>
               <span id="korkabTotalPersonelBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900 border border-sky-300">
                 0 Personel Terkumpul
               </span>
             </div>
             <p class="text-xs text-slate-600 mt-0.5">
-              Periode aktif: <strong id="korkabPeriodeLabel" class="text-sky-950">NOVEMBER 2026</strong> • Tombol <strong>Download Rekom Se-Kabupaten (.xlsx)</strong> tetap dapat digunakan walaupun baru 1 kecamatan yang mengirim.
+              Periode aktif: <strong id="korkabPeriodeLabel" class="text-sky-950">NOVEMBER 2026</strong> • Klik kartu kecamatan berstatus <strong>Sudah Kirim</strong> untuk membuka menu validasi. Tombol <strong>Download Rekom Se-Kabupaten (.xlsx)</strong> aktif setelah <strong>seluruh 17 kecamatan tervalidasi</strong>.
             </p>
           </div>
 
@@ -569,7 +569,7 @@
           <div>
             <h2 class="text-base font-bold text-sky-950">3. Tabel Rekomendasi Pembayaran Honorarium & BOP TPP (Verval)</h2>
             <p class="text-xs text-slate-600">
-              Kolom kekurangan berwarna <strong>merah otomatis</strong> (baik di pratinjau maupun file Excel) jika KL < Min (15 hr PD/PLD, 10 hr TAPM), Total HK < HK Efektif, atau Jam Kerja < 140 Jam.
+              Kolom kekurangan berwarna <strong>merah otomatis</strong> (baik di pratinjau maupun file Excel) jika KL &lt; Min (15 hr PD/PLD, 10 hr TAPM), Total HK &lt; HK Efektif, atau Jam Kerja &lt; 140 Jam.
             </p>
           </div>
           <button id="btnAddPerson" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 transition cursor-pointer">
@@ -601,7 +601,7 @@
                 <th class="p-2.5 border-r border-sky-200 text-center w-16 bg-rose-50/70">Kurang HK</th>
                 <th class="p-2.5 border-r border-sky-200 min-w-[130px] bg-sky-200/50">Jam DRP</th>
                 <th class="p-2.5 border-r border-sky-200 min-w-[130px]">Jam Verval</th>
-                <th class="p-2.5 border-r border-sky-200 text-center w-16 bg-rose-50/70">Kurang Jam (<140)</th>
+                <th class="p-2.5 border-r border-sky-200 text-center w-16 bg-rose-50/70">Kurang Jam (&lt;140)</th>
                 <th class="p-2.5 border-r border-sky-200 min-w-[125px]">Jenis Cuti/Izin</th>
                 <th class="p-2.5 border-r border-sky-200 text-center w-16">Hari Cuti</th>
                 <th class="p-2.5 border-r border-sky-200 min-w-[175px]">Rekomendasi</th>
@@ -636,10 +636,93 @@
 
     <footer class="bg-white border-t border-sky-200 py-4 px-6 text-xs text-slate-500">
       <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
-        <span>Si-RekomTPP Kabupaten Barito Kuala (V1.0.2) • Copyright © 2026 Wahidin Ilmi, TPP Kec. Wanaraya</span>
+        <span>Si-RekomTPP Kabupaten Barito Kuala (V1.0.3) • Copyright © 2026 Wahidin Ilmi, TPP Kec. Wanaraya</span>
         <span>Pemrosesan PDF, Import Excel & pembuatan file Excel (.xlsx) berjalan 100% di browser Anda</span>
       </div>
     </footer>
+  </div>
+
+  <!-- Modal Validasi Kecamatan oleh Koordinator Kabupaten -->
+  <div id="korkabValidationModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="w-full max-w-5xl bg-white rounded-2xl border border-sky-200 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="bg-sky-800 text-white px-5 py-4 flex items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 id="valModalTitle" class="text-base font-extrabold tracking-tight">Validasi Rekomendasi Kecamatan</h3>
+            <span id="valModalStatusBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-300/20 text-amber-200 border border-amber-300/40">
+              Menunggu Validasi
+            </span>
+          </div>
+          <p id="valModalMeta" class="text-xs text-sky-100/90 mt-0.5">
+            Periode & pengirim akan tampil di sini
+          </p>
+        </div>
+        <button id="btnCloseValidationModal" type="button" class="px-3 py-1.5 rounded-lg bg-sky-900/70 hover:bg-sky-950 text-xs font-bold text-white cursor-pointer">
+          Tutup (✕)
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="rounded-xl border border-sky-200 bg-sky-50/70 p-3">
+            <span class="text-slate-500 block">Jumlah Personel</span>
+            <strong id="valStatPersonel" class="text-base font-extrabold text-sky-950">0</strong>
+          </div>
+          <div class="rounded-xl border border-sky-200 bg-sky-50/70 p-3">
+            <span class="text-slate-500 block">Dibayar Penuh</span>
+            <strong id="valStatPenuh" class="text-base font-extrabold text-sky-700">0</strong>
+          </div>
+          <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
+            <span class="text-slate-500 block">Dibayar Sebagian</span>
+            <strong id="valStatSebagian" class="text-base font-extrabold text-amber-700">0</strong>
+          </div>
+          <div class="rounded-xl border border-rose-200 bg-rose-50/70 p-3">
+            <span class="text-slate-500 block">Perlu Perhatian / Cuti</span>
+            <strong id="valStatCuti" class="text-base font-extrabold text-rose-700">0</strong>
+          </div>
+        </div>
+
+        <div class="table-scroll overflow-x-auto border border-sky-200 rounded-xl">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-sky-100 text-sky-950 border-b border-sky-200 font-bold">
+                <th class="p-2 border-r border-sky-200 text-center w-10">No</th>
+                <th class="p-2 border-r border-sky-200 text-center w-16">No SK</th>
+                <th class="p-2 border-r border-sky-200">Nama Sesuai SK</th>
+                <th class="p-2 border-r border-sky-200">Posisi / Jabatan</th>
+                <th class="p-2 border-r border-sky-200 text-center">HK</th>
+                <th class="p-2 border-r border-sky-200 text-center">KL</th>
+                <th class="p-2 border-r border-sky-200 text-center">Jam DRP</th>
+                <th class="p-2 border-r border-sky-200">Rekomendasi</th>
+                <th class="p-2">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="valModalTableBody" class="divide-y divide-sky-100">
+              <!-- Diisi via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-sky-950 mb-1">Catatan Validasi Koordinator Kabupaten (Opsional)</label>
+          <textarea id="valCatatanInput" rows="2" placeholder="Contoh: Data DRP & lampiran sudah sesuai, disetujui untuk rekap kabupaten." class="w-full rounded-xl border border-sky-200 bg-sky-50/50 px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-sky-50 border-t border-sky-200 flex flex-wrap items-center justify-between gap-2">
+        <button id="btnUnvalidateKecamatan" type="button" class="px-3.5 py-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold cursor-pointer">
+          Batalkan Validasi
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="btnCancelValidationModal" type="button" class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold cursor-pointer">
+            Batal
+          </button>
+          <button id="btnConfirmValidateKecamatan" type="button" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-xs cursor-pointer">
+            ✓ Validasi Kecamatan Ini
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -648,9 +731,15 @@
         'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    const APP_VERSION = 'V1.0.2';
+    const APP_VERSION = 'V1.0.3';
     const STORAGE_KEY_PREFIX = 'si_rekom_tpp_batola_v1_0_0_state';
     const AUTH_STORAGE_KEY = 'si_rekom_tpp_batola_v1_0_0_auth';
+
+    let authState = loadAuthState();
+    let state = null;
+    let countySubmissionsCache = [];
+    let validatedKecamatanMap = {};
+    let activeValidationKecamatan = null;
 
     function getUserScopedStorageKey() {
       if (!authState || !authState.session) {
@@ -726,19 +815,17 @@
       '2026-12': [25]
     };
 
-    let countySubmissionsCache = [];
-
     function sanitizeNamaOnly(rawName, fallbackName = 'TANPA NAMA') {
       let cleaned = String(rawName || '').trim();
       cleaned = cleaned
-        .replace(/\bProvinsi\s*:.*$/i, '')
-        .replace(/\bKabupaten\/Kota\s*:.*$/i, '')
-        .replace(/\bKabupaten\s*:.*$/i, '')
-        .replace(/\bKecamatan\s*:.*$/i, '')
-        .replace(/\bDesa\s*:.*$/i, '')
-        .replace(/\bPosisi\s*:.*$/i, '')
-        .replace(/\bNIK\s*:.*$/i, '')
-        .replace(/\bPeriode\s*:.*$/i, '')
+        .replace(/Provinsi\s*:.*$/i, '')
+        .replace(/Kabupaten\/Kota\s*:.*$/i, '')
+        .replace(/Kabupaten\s*:.*$/i, '')
+        .replace(/Kecamatan\s*:.*$/i, '')
+        .replace(/Desa\s*:.*$/i, '')
+        .replace(/Posisi\s*:.*$/i, '')
+        .replace(/NIK\s*:.*$/i, '')
+        .replace(/Periode\s*:.*$/i, '')
         .trim();
       return cleaned || fallbackName;
     }
@@ -747,7 +834,7 @@
       return sanitizeNamaOnly(name)
         .toUpperCase()
         .replace(/[.,]/g, ' ')
-        .replace(/\b(S\.?PD|S\.?E|S\.?IP|S\.?SOS|S\.?T|S\.?KOM|S\.?H|M\.?A|M\.?PD|M\.?SI|M\.?M|M\.?E|A\.?MD|SH|ST|SE|MA|MM)\b/gi, ' ')
+        .replace(/(S\.?PD|S\.?E|S\.?IP|S\.?SOS|S\.?T|S\.?KOM|S\.?H|M\.?A|M\.?PD|M\.?SI|M\.?M|M\.?E|A\.?MD|SH|ST|SE|MA|MM)/gi, ' ')
         .replace(/[^A-Z\s]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
@@ -795,7 +882,7 @@
     }
 
     function isKoordinatorKabupatenSession() {
-      if (!authState.session || authState.session.role === 'admin') return false;
+      if (!authState || !authState.session || authState.session.role === 'admin') return false;
       const jab = String(authState.session.jabatan || '').trim().toLowerCase();
       return jab.includes('koordinator kabupaten');
     }
@@ -830,8 +917,6 @@
         console.warn('Gagal menyimpan auth state:', e);
       }
     }
-
-    let authState = loadAuthState();
 
     function setAuthFeedback(message, type = 'error') {
       const box = document.getElementById('authFeedback');
@@ -881,7 +966,7 @@
     }
 
     function isAdminSession() {
-      return authState.session && authState.session.role === 'admin';
+      return authState && authState.session && authState.session.role === 'admin';
     }
 
     function mountMasterSkSection() {
@@ -1061,7 +1146,7 @@
         renderAdminUsersPanel();
         mountMasterSkSection();
       } else {
-        state = loadState(state.masterSk);
+        state = loadState(state ? state.masterSk : []);
         state.personnel.forEach((p) => applyMasterSkToRecord(p, true));
         refreshAllAutoKeterangan();
 
@@ -1084,7 +1169,6 @@
       return isPdKorcam || isTapmKorkab;
     }
 
-    let state = null;
     state = loadState();
 
     function loadState(existingMasterSk = null) {
@@ -1142,6 +1226,190 @@
       }
     }
 
+    // ==========================================
+    // VALIDASI KECAMATAN (KOORDINATOR KABUPATEN)
+    // ==========================================
+    function getValidationKey(kecamatanName) {
+      const b = String(state.bulan || 'NOVEMBER').toUpperCase();
+      const t = Number(state.tahun) || 2026;
+      const k = String(kecamatanName || '').trim().toLowerCase();
+      return `${b}_${t}_${k}`;
+    }
+
+    function loadValidationState() {
+      try {
+        const raw = localStorage.getItem(`${STORAGE_KEY_PREFIX}_korkab_validations`);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            validatedKecamatanMap = parsed;
+          }
+        }
+      } catch (e) {
+        console.warn('Gagal memuat status validasi:', e);
+      }
+    }
+
+    function saveValidationState() {
+      try {
+        localStorage.setItem(`${STORAGE_KEY_PREFIX}_korkab_validations`, JSON.stringify(validatedKecamatanMap));
+      } catch (e) {
+        console.warn('Gagal menyimpan status validasi:', e);
+      }
+    }
+
+    function isKecamatanValidated(kecamatanName) {
+      return Boolean(validatedKecamatanMap[getValidationKey(kecamatanName)]);
+    }
+
+    function getValidationSummaryForPeriod() {
+      const totalKecamatan = KECAMATAN_OPTIONS.length; // 17 Kecamatan
+      const sentMap = new Map();
+      (countySubmissionsCache || []).forEach((sub) => {
+        const k = String(sub.kecamatan || '').trim().toLowerCase();
+        if (k) sentMap.set(k, sub);
+      });
+
+      const belumKirim = [];
+      const belumValidasi = [];
+      const sudahValidasi = [];
+
+      KECAMATAN_OPTIONS.forEach((kec) => {
+        const kLower = kec.toLowerCase();
+        if (!sentMap.has(kLower)) {
+          belumKirim.push(kec);
+        } else if (!isKecamatanValidated(kec)) {
+          belumValidasi.push(kec);
+        } else {
+          sudahValidasi.push(sentMap.get(kLower));
+        }
+      });
+
+      const isAllReady =
+        totalKecamatan > 0 &&
+        belumKirim.length === 0 &&
+        belumValidasi.length === 0 &&
+        sudahValidasi.length === totalKecamatan;
+
+      return {
+        totalKecamatan,
+        belumKirim,
+        belumValidasi,
+        sudahValidasi,
+        isAllReady
+      };
+    }
+
+    function updateKorkabDownloadButtonState() {
+      const btnExport = document.getElementById('btnExportExcel');
+      const counterBadge = document.getElementById('korkabSentCounterBadge');
+      if (!isKoordinatorKabupatenSession()) return;
+
+      const summary = getValidationSummaryForPeriod();
+
+      if (counterBadge) {
+        counterBadge.textContent = `${summary.sudahValidasi.length} / ${summary.totalKecamatan} Kecamatan Tervalidasi`;
+      }
+
+      if (btnExport) {
+        if (!summary.isAllReady) {
+          btnExport.classList.add('opacity-60');
+          btnExport.title = `Belum dapat diunduh: ${summary.sudahValidasi.length}/${summary.totalKecamatan} kecamatan tervalidasi.`;
+        } else {
+          btnExport.classList.remove('opacity-60');
+          btnExport.title = `Seluruh ${summary.totalKecamatan} kecamatan telah tervalidasi dan siap diunduh.`;
+        }
+      }
+    }
+
+    function openKecamatanValidationModal(kecamatanName) {
+      const sub = (countySubmissionsCache || []).find(
+        (s) => String(s.kecamatan || '').trim().toLowerCase() === String(kecamatanName || '').trim().toLowerCase()
+      );
+      if (!sub) return;
+
+      activeValidationKecamatan = sub.kecamatan;
+      const list = Array.isArray(sub.personnel_list) ? sub.personnel_list : [];
+      const valKey = getValidationKey(sub.kecamatan);
+      const valInfo = validatedKecamatanMap[valKey] || null;
+      const hkRef = Number(sub.hk_efektif) || Number(state.hkEfektif) || 21;
+
+      document.getElementById('valModalTitle').textContent = `Validasi Rekomendasi — Kecamatan ${sub.kecamatan}`;
+      const waktuKirim = sub.updated_at
+        ? new Date(sub.updated_at).toLocaleString('id-ID', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          })
+        : '-';
+      document.getElementById('valModalMeta').textContent =
+        `Periode: ${sub.periode_bulan} ${sub.periode_tahun} • Dikirim oleh: ${sub.submitted_by_nama || '-'} • Waktu kirim: ${waktuKirim}`;
+
+      const badge = document.getElementById('valModalStatusBadge');
+      if (valInfo) {
+        const tglVal = new Date(valInfo.validatedAt).toLocaleString('id-ID', {
+          day: '2-digit',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+        badge.textContent = `✓ Tervalidasi (${tglVal})`;
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-400/25 text-emerald-100 border border-emerald-300/50';
+      } else {
+        badge.textContent = 'Menunggu Validasi';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-300/20 text-amber-200 border border-amber-300/40';
+      }
+
+      let penuh = 0;
+      let sebagian = 0;
+      let cutiAtauKurang = 0;
+
+      const tbody = document.getElementById('valModalTableBody');
+      tbody.innerHTML = '';
+
+      list.forEach((p, idx) => {
+        const m = computeRowMetrics(p, hkRef);
+        if (m.rekomendasi.startsWith('1.')) penuh++;
+        else if (m.rekomendasi.startsWith('2.')) sebagian++;
+        if ((Number(p.hariCuti) || 0) > 0 || m.isHkKurang || m.isKlKurang || m.isJamKurang) {
+          cutiAtauKurang++;
+        }
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-sky-50/60';
+        tr.innerHTML = `
+          <td class="p-2 border-r border-sky-100 text-center font-bold text-slate-500">${idx + 1}</td>
+          <td class="p-2 border-r border-sky-100 text-center font-bold text-emerald-800">${p.noSk || '-'}</td>
+          <td class="p-2 border-r border-sky-100 font-bold text-slate-800">${sanitizeNamaOnly(p.nama)}</td>
+          <td class="p-2 border-r border-sky-100">
+            <span class="font-semibold">${p.posisi || '-'}</span>
+            ${p.jabatan ? `<span class="text-slate-500 block text-[11px]">${p.jabatan}</span>` : ''}
+          </td>
+          <td class="p-2 border-r border-sky-100 text-center font-bold">${m.S}/${m.H}</td>
+          <td class="p-2 border-r border-sky-100 text-center font-bold ${m.isKlKurang ? 'text-rose-600' : ''}">${m.K}/${m.N}</td>
+          <td class="p-2 border-r border-sky-100 text-center font-medium">${p.jamDrp || '0 jam 0 menit'}</td>
+          <td class="p-2 border-r border-sky-100 font-bold text-sky-900">${m.rekomendasi || '-'}</td>
+          <td class="p-2 text-[11px] text-slate-600">${p.keteranganManual || '-'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('valStatPersonel').textContent = String(list.length);
+      document.getElementById('valStatPenuh').textContent = String(penuh);
+      document.getElementById('valStatSebagian').textContent = String(sebagian);
+      document.getElementById('valStatCuti').textContent = String(cutiAtauKurang);
+      document.getElementById('valCatatanInput').value = valInfo?.catatan || '';
+
+      document.getElementById('korkabValidationModal').classList.remove('hidden');
+    }
+
+    function closeKecamatanValidationModal() {
+      activeValidationKecamatan = null;
+      document.getElementById('korkabValidationModal').classList.add('hidden');
+    }
+
     async function sendKecamatanDataToKorkab() {
       if (!authState.session || authState.session.role === 'admin' || isKoordinatorKabupatenSession()) {
         return;
@@ -1158,7 +1426,7 @@
       }
 
       const btnSend = document.getElementById('btnSendToKorkab');
-      const originalText = btnSend ? btnSend.textContent : '';
+      const originalHtml = btnSend ? btnSend.innerHTML : '';
       if (btnSend) {
         btnSend.disabled = true;
         btnSend.textContent = 'Mengirim...';
@@ -1207,7 +1475,7 @@
       } finally {
         if (btnSend) {
           btnSend.disabled = false;
-          btnSend.innerHTML = originalText || `
+          btnSend.innerHTML = originalHtml || `
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
             </svg>
@@ -1219,7 +1487,6 @@
 
     function renderKorkabMonitoringPanel() {
       const grid = document.getElementById('korkabKecamatanGrid');
-      const counterBadge = document.getElementById('korkabSentCounterBadge');
       const totalPersonelBadge = document.getElementById('korkabTotalPersonelBadge');
       const periodeLabel = document.getElementById('korkabPeriodeLabel');
 
@@ -1243,9 +1510,6 @@
         });
       });
 
-      if (counterBadge) {
-        counterBadge.textContent = `${submissionByKec.size} / ${KECAMATAN_OPTIONS.length} Kecamatan Mengirim`;
-      }
       if (totalPersonelBadge) {
         const tapmCount = (state.personnel || []).filter(
           (p) => normalizePosisiValue(p.posisi) === 'TAPM Kab/Kota'
@@ -1260,6 +1524,7 @@
       KECAMATAN_OPTIONS.forEach((kec) => {
         const sub = submissionByKec.get(kec.toLowerCase());
         const isSent = Boolean(sub);
+        const isValidated = isSent && isKecamatanValidated(kec);
         const countPersonel = isSent ? sub.personnel_list.length : 0;
         const updatedAtText = isSent && sub.updated_at
           ? new Date(sub.updated_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
@@ -1267,7 +1532,9 @@
 
         const card = document.createElement('div');
         card.className = isSent
-          ? 'rounded-xl border border-emerald-300 bg-emerald-50/70 p-3 flex flex-col justify-between gap-1.5'
+          ? isValidated
+            ? 'rounded-xl border border-emerald-400 bg-emerald-50/90 p-3 flex flex-col justify-between gap-1.5 cursor-pointer hover:ring-2 hover:ring-emerald-500 transition'
+            : 'rounded-xl border border-sky-300 bg-sky-50/70 p-3 flex flex-col justify-between gap-1.5 cursor-pointer hover:ring-2 hover:ring-sky-500 transition'
           : 'rounded-xl border border-slate-200 bg-slate-50/80 p-3 flex flex-col justify-between gap-1.5';
 
         card.innerHTML = `
@@ -1275,22 +1542,31 @@
             <span class="text-xs font-extrabold text-slate-900 truncate">${kec}</span>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
               isSent
-                ? 'bg-emerald-600 text-white'
+                ? isValidated
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-sky-600 text-white'
                 : 'bg-amber-100 text-amber-800 border border-amber-200'
             }">
-              ${isSent ? 'Sudah Kirim' : 'Belum Kirim'}
+              ${isSent ? (isValidated ? 'Tervalidasi' : 'Sudah Kirim') : 'Belum Kirim'}
             </span>
           </div>
-          <p class="text-[11px] ${isSent ? 'text-emerald-900 font-semibold' : 'text-slate-400'}">
+          <p class="text-[11px] ${isSent ? 'text-slate-700 font-semibold' : 'text-slate-400'}">
             ${
               isSent
-                ? `${countPersonel} personel${updatedAtText ? ` • Jam ${updatedAtText}` : ''}`
+                ? `${countPersonel} personel${updatedAtText ? ` • Jam ${updatedAtText}` : ''} • Klik validasi`
                 : 'Menunggu pengiriman'
             }
           </p>
         `;
+
+        if (isSent) {
+          card.addEventListener('click', () => openKecamatanValidationModal(kec));
+        }
+
         grid.appendChild(card);
       });
+
+      updateKorkabDownloadButtonState();
     }
 
     async function loadCountySubmissionsForPeriod() {
@@ -2243,20 +2519,29 @@
         const pageLines = sortedYs.map((y) =>
           linesMap.get(y).sort((a, b) => a.x - b.x).map((it) => it.str).join(' ')
         );
-        fullText += pageLines.join('\n') + '\n';
+        fullText += pageLines.join('
+') + '
+';
       }
       return fullText;
     }
 
     function parseKemendesaDrpText(rawText, fallbackFileName = '') {
-      const text = rawText.replace(/\r/g, '\n');
+      const text = rawText.replace(/
+/g, '
+');
 
-      const namaMatch = text.match(/Nama:\s*([^\n]+)/i);
+      const namaMatch = text.match(/Nama:\s*([^
+]+)/i);
       const nikMatch = text.match(/NIK:\s*(\d{10,20})/i);
-      const posisiMatch = text.match(/Posisi:\s*(PD|PLD|TAPM[^\n]*)/i);
-      const jabatanMatch = text.match(/Jabatan:\s*([^\n]+)/i);
-      const kabMatch = text.match(/Kabupaten\/Kota:\s*([^\n]+)/i);
-      const kecMatch = text.match(/Kecamatan:\s*([^\n]+)/i);
+      const posisiMatch = text.match(/Posisi:\s*(PD|PLD|TAPM[^
+]*)/i);
+      const jabatanMatch = text.match(/Jabatan:\s*([^
+]+)/i);
+      const kabMatch = text.match(/Kabupaten\/Kota:\s*([^
+]+)/i);
+      const kecMatch = text.match(/Kecamatan:\s*([^
+]+)/i);
       const periodeMatch = text.match(/Periode:\s*([A-Za-z]+)\s+(\d{4})/i);
 
       const fallbackName = fallbackFileName.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim();
@@ -2573,6 +2858,33 @@
 
       if (isKorkab) {
         await loadCountySubmissionsForPeriod();
+        const summary = getValidationSummaryForPeriod();
+
+        if (!summary.isAllReady) {
+          const pesanDetail = [];
+          if (summary.belumKirim.length > 0) {
+            pesanDetail.push(
+              `• Belum Mengirim (${summary.belumKirim.length} Kec.): ${summary.belumKirim.join(', ')}`
+            );
+          }
+          if (summary.belumValidasi.length > 0) {
+            pesanDetail.push(
+              `• Sudah Kirim tapi Belum Divalidasi (${summary.belumValidasi.length} Kec.): ${summary.belumValidasi.join(', ')}`
+            );
+          }
+
+          alert(
+            `Download Rekom Excel Se-Kabupaten (${state.bulan} ${state.tahun}) dikunci.
+` +
+            `Syarat: Seluruh ${summary.totalKecamatan} kecamatan harus sudah mengirim dan divalidasi oleh Koordinator Kabupaten (${summary.sudahValidasi.length}/${summary.totalKecamatan} tervalidasi).
+
+` +
+            pesanDetail.join('
+')
+          );
+          return;
+        }
+
         const tapmList = (state.personnel || [])
           .filter((p) => normalizePosisiValue(p.posisi) === 'TAPM Kab/Kota')
           .map((p) => ({
@@ -2581,12 +2893,15 @@
             posisi: 'TAPM Kab/Kota',
             kecamatanAsal: 'TAPM Kab/Kota'
           }));
+
+        const prevCache = countySubmissionsCache;
+        countySubmissionsCache = summary.sudahValidasi;
         const countyList = buildCountyMergedPersonnelList();
+        countySubmissionsCache = prevCache;
+
         const combinedCountyList = [...tapmList, ...countyList];
         if (combinedCountyList.length === 0) {
-          alert(
-            `Belum ada data TAPM Kab/Kota maupun kiriman rekomendasi kecamatan untuk periode ${state.bulan} ${state.tahun}.`
-          );
+          alert(`Data personel se-kabupaten untuk periode ${state.bulan} ${state.tahun} masih kosong.`);
           return;
         }
         sourcePersonnel = combinedCountyList;
@@ -2657,37 +2972,54 @@
         E: 'NIK',
         F: 'Lokasi Tugas (Sesuai SK)',
         G: 'Posisi',
-        H: 'Jumlah Hari Kerja Efektif di Bulan Berjalan\n( Hari )',
-        I: 'Jumlah Hari Kerja Sesuai DRP\n(Hari)',
+        H: 'Jumlah Hari Kerja Efektif di Bulan Berjalan
+( Hari )',
+        I: 'Jumlah Hari Kerja Sesuai DRP
+(Hari)',
         J: 'Kunjungan Lapangan',
         Q: 'Aktivitas Biasa',
-        S: 'Total Hari Kerja Hasil Verval\n(Hari)',
-        T: 'Jumlah Kekurangan Hari Kerja Hasil Verval\n(Hari)',
+        S: 'Total Hari Kerja Hasil Verval
+(Hari)',
+        T: 'Jumlah Kekurangan Hari Kerja Hasil Verval
+(Hari)',
         U: 'Jam Kerja',
         AB: 'Cuti/Izin',
-        AD: 'Rekomendasi:\n1. Dibayar Penuh\n2. Dibayar Sebagian\n3. Dibayar Honornya Saja\n4. Tidak Dibayar',
+        AD: 'Rekomendasi:
+1. Dibayar Penuh
+2. Dibayar Sebagian
+3. Dibayar Honornya Saja
+4. Tidak Dibayar',
         AE: 'Keterangan',
         AF: 'Alasan Nonaktif',
         AG: 'Tgl Nonaktif'
       };
 
       const headersRow6 = {
-        J: 'Jumlah Hari Sesuai DRP\n( Hari )',
-        K: 'Jumlah Hari Hasil Verval\n( Hari )',
+        J: 'Jumlah Hari Sesuai DRP
+( Hari )',
+        K: 'Jumlah Hari Hasil Verval
+( Hari )',
         L: 'Surat Tugas/Undangan',
         M: 'Jlh Hari Sesuai ST/Undangan',
         N: 'Minimal Hari yang Harus Terpenuhi (Hari)',
         O: 'Dummy',
-        P: 'Jumlah Kekurangan Hari Hasil Verval\n( Hari )',
-        Q: 'Jumlah Hari Sesuai DRP\n( Hari )',
-        R: 'Jumlah Hari Hasil Verval\n( Hari )',
-        U: 'Jumlah Sesuai DRP\n( …. Jam, ….. Menit)',
-        W: 'Jumlah Hasil Verval\n( …. Jam, ….. Menit)',
+        P: 'Jumlah Kekurangan Hari Hasil Verval
+( Hari )',
+        Q: 'Jumlah Hari Sesuai DRP
+( Hari )',
+        R: 'Jumlah Hari Hasil Verval
+( Hari )',
+        U: 'Jumlah Sesuai DRP
+( …. Jam, ….. Menit)',
+        W: 'Jumlah Hasil Verval
+( …. Jam, ….. Menit)',
         Y: 'Dummy',
-        Z: 'Jumlah Kekurangan Hasil Verval\n(Jam)',
+        Z: 'Jumlah Kekurangan Hasil Verval
+(Jam)',
         AA: 'Dummy',
         AB: 'Jenis Cuti/Izin',
-        AC: 'Jumlah Hari\n(Hari)'
+        AC: 'Jumlah Hari
+(Hari)'
       };
 
       Object.entries(headersRow5).forEach(([col, val]) => {
@@ -3228,6 +3560,34 @@
     document.getElementById('btnSendToKorkab').addEventListener('click', sendKecamatanDataToKorkab);
     document.getElementById('btnRefreshKorkabSubmissions').addEventListener('click', loadCountySubmissionsForPeriod);
 
+    // Validation Modal Listeners
+    document.getElementById('btnCloseValidationModal').addEventListener('click', closeKecamatanValidationModal);
+    document.getElementById('btnCancelValidationModal').addEventListener('click', closeKecamatanValidationModal);
+
+    document.getElementById('btnConfirmValidateKecamatan').addEventListener('click', () => {
+      if (!activeValidationKecamatan) return;
+      const key = getValidationKey(activeValidationKecamatan);
+      const catatan = document.getElementById('valCatatanInput').value.trim();
+      validatedKecamatanMap[key] = {
+        kecamatan: activeValidationKecamatan,
+        validatedAt: new Date().toISOString(),
+        catatan,
+        by: authState.session?.nama || 'Koordinator Kabupaten'
+      };
+      saveValidationState();
+      renderKorkabMonitoringPanel();
+      closeKecamatanValidationModal();
+    });
+
+    document.getElementById('btnUnvalidateKecamatan').addEventListener('click', () => {
+      if (!activeValidationKecamatan) return;
+      const key = getValidationKey(activeValidationKecamatan);
+      delete validatedKecamatanMap[key];
+      saveValidationState();
+      renderKorkabMonitoringPanel();
+      closeKecamatanValidationModal();
+    });
+
     // Admin Password Changers
     document.getElementById('formChangeAdminPass').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -3447,6 +3807,7 @@
     document.getElementById('selectCekHkPerson').addEventListener('change', renderCekHkPreview);
     document.getElementById('btnExportExcel').addEventListener('click', exportToExcel);
 
+    loadValidationState();
     document.getElementById('appVersionLabel').textContent = APP_VERSION;
     renderAll();
     syncSessionVisibility();
