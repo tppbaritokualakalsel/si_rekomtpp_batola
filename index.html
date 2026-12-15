@@ -569,7 +569,7 @@
           <div>
             <h2 class="text-base font-bold text-sky-950">3. Tabel Rekomendasi Pembayaran Honorarium & BOP TPP (Verval)</h2>
             <p class="text-xs text-slate-600">
-              Kolom kekurangan berwarna <strong>merah otomatis</strong> (baik di pratinjau maupun file Excel) jika KL &lt; Min (15 hr PD/PLD, 10 hr TAPM), Total HK &lt; HK Efektif, atau Jam Kerja &lt; 140 Jam.
+              Kolom kekurangan berwarna <strong>merah otomatis</strong> (baik di pratinjau maupun file Excel) jika KL < Min (15 hr PD/PLD, 10 hr TAPM), Total HK < HK Efektif, atau Jam Kerja < 140 Jam.
             </p>
           </div>
           <button id="btnAddPerson" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 transition cursor-pointer">
@@ -601,7 +601,7 @@
                 <th class="p-2.5 border-r border-sky-200 text-center w-16 bg-rose-50/70">Kurang HK</th>
                 <th class="p-2.5 border-r border-sky-200 min-w-[130px] bg-sky-200/50">Jam DRP</th>
                 <th class="p-2.5 border-r border-sky-200 min-w-[130px]">Jam Verval</th>
-                <th class="p-2.5 border-r border-sky-200 text-center w-16 bg-rose-50/70">Kurang Jam (&lt;140)</th>
+                <th class="p-2.5 border-r border-sky-200 text-center w-16 bg-rose-50/70">Kurang Jam (<140)</th>
                 <th class="p-2.5 border-r border-sky-200 min-w-[125px]">Jenis Cuti/Izin</th>
                 <th class="p-2.5 border-r border-sky-200 text-center w-16">Hari Cuti</th>
                 <th class="p-2.5 border-r border-sky-200 min-w-[175px]">Rekomendasi</th>
@@ -740,6 +740,8 @@
     let countySubmissionsCache = [];
     let validatedKecamatanMap = {};
     let activeValidationKecamatan = null;
+    let korkabRealtimeChannel = null;
+    let korkabPollTimer = null;
 
     function getUserScopedStorageKey() {
       if (!authState || !authState.session) {
@@ -794,6 +796,26 @@
       'Wanaraya',
       'Jejangkit'
     ];
+
+    function normalizeKecamatanName(rawKec) {
+      const clean = String(rawKec || '')
+        .replace(/^kecamatan\s+/i, '')
+        .replace(/^kec\.?\s+/i, '')
+        .trim();
+      if (!clean) return '';
+      const matched = KECAMATAN_OPTIONS.find(
+        (k) => k.toLowerCase() === clean.toLowerCase()
+      );
+      return matched || clean;
+    }
+
+    function cleanKeteranganOutput(rawKet) {
+      return String(rawKet || '')
+        .replace(/\s*\(di luar Sabtu,\s*Minggu\s*&\s*Libur Nasional\)/gi, '')
+        .replace(/\s*\[Jabatan:[^\]]*\]/gi, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    }
 
     const DEFAULT_HOLIDAYS_BY_YEAR_MONTH = {
       '2025-1': [1, 27, 28, 29],
@@ -1068,12 +1090,52 @@
       });
     }
 
+    function stopKorkabRealtimeSync() {
+      if (korkabRealtimeChannel && sbClient) {
+        try {
+          sbClient.removeChannel(korkabRealtimeChannel);
+        } catch (e) {}
+        korkabRealtimeChannel = null;
+      }
+      if (korkabPollTimer) {
+        clearInterval(korkabPollTimer);
+        korkabPollTimer = null;
+      }
+    }
+
+    function startKorkabRealtimeSync() {
+      stopKorkabRealtimeSync();
+      if (!isKoordinatorKabupatenSession() || !sbClient) return;
+
+      try {
+        korkabRealtimeChannel = sbClient
+          .channel('rekom_submissions_live_monitor')
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'rekom_submissions' },
+            () => {
+              loadCountySubmissionsForPeriod();
+            }
+          )
+          .subscribe();
+      } catch (e) {
+        console.warn('Realtime subscription tidak tersedia, memakai polling:', e);
+      }
+
+      korkabPollTimer = setInterval(() => {
+        if (isKoordinatorKabupatenSession()) {
+          loadCountySubmissionsForPeriod();
+        }
+      }, 15000);
+    }
+
     function syncRoleModeUI() {
       const btnSend = document.getElementById('btnSendToKorkab');
       const korkabSection = document.getElementById('korkabMonitoringSection');
       const exportLabel = document.getElementById('btnExportExcelLabel');
 
       if (!authState.session || authState.session.role === 'admin') {
+        stopKorkabRealtimeSync();
         btnSend?.classList.add('hidden');
         korkabSection?.classList.add('hidden');
         if (exportLabel) exportLabel.textContent = 'Cetak / Download Excel (.xlsx)';
@@ -1104,7 +1166,9 @@
             '<span class="text-slate-400 italic">Belum ada file PDF DRP TAPM Kab/Kota yang diunggah. Unggah PDF DRP khusus TAPM Kabupaten/Kota di sini.</span>';
         }
         loadCountySubmissionsForPeriod();
+        startKorkabRealtimeSync();
       } else {
+        stopKorkabRealtimeSync();
         btnSend?.classList.remove('hidden');
         korkabSection?.classList.add('hidden');
         if (exportLabel) exportLabel.textContent = 'Cetak / Download Excel (.xlsx)';
@@ -1132,6 +1196,7 @@
       const badge = document.getElementById('activeSessionBadge');
 
       if (!authState.session) {
+        stopKorkabRealtimeSync();
         gate.classList.remove('hidden');
         adminWrap.classList.add('hidden');
         appWrap.classList.add('hidden');
@@ -1141,6 +1206,7 @@
       gate.classList.add('hidden');
 
       if (authState.session.role === 'admin') {
+        stopKorkabRealtimeSync();
         adminWrap.classList.remove('hidden');
         appWrap.classList.add('hidden');
         renderAdminUsersPanel();
@@ -1185,7 +1251,8 @@
             parsed.personnel = parsed.personnel.map((p) => ({
               ...p,
               nama: sanitizeNamaOnly(p.nama),
-              jabatan: p.jabatan || ''
+              jabatan: p.jabatan || '',
+              keteranganManual: cleanKeteranganOutput(p.keteranganManual)
             }));
             const localMasterSk = Array.isArray(parsed.masterSk)
               ? parsed.masterSk.map((m) => ({
@@ -1197,6 +1264,9 @@
                 }))
               : [];
             parsed.masterSk = preservedMasterSk.length > 0 ? preservedMasterSk : localMasterSk;
+            if (parsed.kecamatan) {
+              parsed.kecamatan = normalizeKecamatanName(parsed.kecamatan);
+            }
             return parsed;
           }
         }
@@ -1230,9 +1300,9 @@
     // VALIDASI KECAMATAN (KOORDINATOR KABUPATEN)
     // ==========================================
     function getValidationKey(kecamatanName) {
-      const b = String(state.bulan || 'NOVEMBER').toUpperCase();
+      const b = String(state.bulan || 'NOVEMBER').trim().toUpperCase();
       const t = Number(state.tahun) || 2026;
-      const k = String(kecamatanName || '').trim().toLowerCase();
+      const k = normalizeKecamatanName(kecamatanName).toLowerCase();
       return `${b}_${t}_${k}`;
     }
 
@@ -1266,7 +1336,7 @@
       const totalKecamatan = KECAMATAN_OPTIONS.length; // 17 Kecamatan
       const sentMap = new Map();
       (countySubmissionsCache || []).forEach((sub) => {
-        const k = String(sub.kecamatan || '').trim().toLowerCase();
+        const k = normalizeKecamatanName(sub.kecamatan).toLowerCase();
         if (k) sentMap.set(k, sub);
       });
 
@@ -1323,18 +1393,19 @@
     }
 
     function openKecamatanValidationModal(kecamatanName) {
+      const targetLower = normalizeKecamatanName(kecamatanName).toLowerCase();
       const sub = (countySubmissionsCache || []).find(
-        (s) => String(s.kecamatan || '').trim().toLowerCase() === String(kecamatanName || '').trim().toLowerCase()
+        (s) => normalizeKecamatanName(s.kecamatan).toLowerCase() === targetLower
       );
       if (!sub) return;
 
-      activeValidationKecamatan = sub.kecamatan;
+      activeValidationKecamatan = normalizeKecamatanName(sub.kecamatan);
       const list = Array.isArray(sub.personnel_list) ? sub.personnel_list : [];
-      const valKey = getValidationKey(sub.kecamatan);
+      const valKey = getValidationKey(activeValidationKecamatan);
       const valInfo = validatedKecamatanMap[valKey] || null;
       const hkRef = Number(sub.hk_efektif) || Number(state.hkEfektif) || 21;
 
-      document.getElementById('valModalTitle').textContent = `Validasi Rekomendasi — Kecamatan ${sub.kecamatan}`;
+      document.getElementById('valModalTitle').textContent = `Validasi Rekomendasi — Kecamatan ${activeValidationKecamatan}`;
       const waktuKirim = sub.updated_at
         ? new Date(sub.updated_at).toLocaleString('id-ID', {
             day: '2-digit',
@@ -1391,7 +1462,7 @@
           <td class="p-2 border-r border-sky-100 text-center font-bold ${m.isKlKurang ? 'text-rose-600' : ''}">${m.K}/${m.N}</td>
           <td class="p-2 border-r border-sky-100 text-center font-medium">${p.jamDrp || '0 jam 0 menit'}</td>
           <td class="p-2 border-r border-sky-100 font-bold text-sky-900">${m.rekomendasi || '-'}</td>
-          <td class="p-2 text-[11px] text-slate-600">${p.keteranganManual || '-'}</td>
+          <td class="p-2 text-[11px] text-slate-600">${cleanKeteranganOutput(p.keteranganManual) || '-'}</td>
         `;
         tbody.appendChild(tr);
       });
@@ -1437,23 +1508,38 @@
         saveState();
 
         const nowIso = new Date().toISOString();
+        const selectKecEl = document.getElementById('selectKecamatan');
+        const selectedKec = normalizeKecamatanName(
+          (selectKecEl && selectKecEl.value) || state.kecamatan || 'Wanaraya'
+        );
+        state.kecamatan = selectedKec;
+
+        const cleanedPersonnel = state.personnel.map((p) => ({
+          ...p,
+          keteranganManual: cleanKeteranganOutput(p.keteranganManual)
+        }));
+
         const payload = {
-          periode_bulan: String(state.bulan || 'NOVEMBER').toUpperCase(),
+          periode_bulan: String(state.bulan || 'NOVEMBER').trim().toUpperCase(),
           periode_tahun: Number(state.tahun) || 2026,
-          kecamatan: state.kecamatan || 'Wanaraya',
+          kecamatan: selectedKec,
           submitted_by_nama: authState.session.nama || '',
           submitted_by_nik: authState.session.nik || '',
           hk_efektif: Number(state.hkEfektif) || 21,
           libur_nasional_str: state.liburNasionalStr || '',
-          personnel_list: state.personnel,
+          personnel_list: cleanedPersonnel,
           updated_at: nowIso
         };
 
-        const { error } = await sbClient
+        const { data: savedRows, error } = await sbClient
           .from('rekom_submissions')
-          .upsert(payload, { onConflict: 'periode_bulan,periode_tahun,kecamatan' });
+          .upsert(payload, { onConflict: 'periode_bulan,periode_tahun,kecamatan' })
+          .select();
 
         if (error) throw error;
+        if (!savedRows || savedRows.length === 0) {
+          throw new Error('Data tidak tersimpan ke server (periksa izin akses tabel rekom_submissions).');
+        }
 
         const waktuStr = new Date(nowIso).toLocaleString('id-ID', {
           day: '2-digit',
@@ -1500,12 +1586,13 @@
       let totalMergedPersonel = 0;
 
       (countySubmissionsCache || []).forEach((sub) => {
-        const kecName = String(sub.kecamatan || '').trim();
+        const kecName = normalizeKecamatanName(sub.kecamatan);
         if (!kecName) return;
         const list = Array.isArray(sub.personnel_list) ? sub.personnel_list : [];
         totalMergedPersonel += list.length;
         submissionByKec.set(kecName.toLowerCase(), {
           ...sub,
+          kecamatan: kecName,
           personnel_list: list
         });
       });
@@ -1578,19 +1665,35 @@
       }
 
       try {
-        const bulanUpper = String(state.bulan || 'NOVEMBER').toUpperCase();
+        const bulanUpper = String(state.bulan || 'NOVEMBER').trim().toUpperCase();
         const tahunNum = Number(state.tahun) || 2026;
 
         const { data, error } = await sbClient
           .from('rekom_submissions')
           .select('*')
-          .eq('periode_bulan', bulanUpper)
           .eq('periode_tahun', tahunNum)
-          .order('kecamatan', { ascending: true });
+          .order('updated_at', { ascending: false });
 
         if (error) throw error;
 
-        countySubmissionsCache = Array.isArray(data) ? data : [];
+        const filtered = (Array.isArray(data) ? data : []).filter(
+          (row) => String(row.periode_bulan || '').trim().toUpperCase() === bulanUpper
+        );
+
+        const dedupedByKec = new Map();
+        filtered.forEach((row) => {
+          const normKec = normalizeKecamatanName(row.kecamatan);
+          if (!normKec) return;
+          const key = normKec.toLowerCase();
+          if (!dedupedByKec.has(key)) {
+            dedupedByKec.set(key, {
+              ...row,
+              kecamatan: normKec
+            });
+          }
+        });
+
+        countySubmissionsCache = Array.from(dedupedByKec.values());
         renderKorkabMonitoringPanel();
       } catch (err) {
         console.warn('Gagal memuat status pengiriman kecamatan dari Supabase:', err);
@@ -1622,7 +1725,7 @@
             ...person,
             nama: sanitizeNamaOnly(person.nama),
             kecamatanAsal: kecName,
-            keteranganManual: person.keteranganManual || ''
+            keteranganManual: cleanKeteranganOutput(person.keteranganManual)
           };
           if (kecName && !String(cloned.keteranganManual).includes(`[Kec. ${kecName}]`)) {
             cloned.keteranganManual = `${cloned.keteranganManual ? cloned.keteranganManual + ' ' : ''}[Kec. ${kecName}]`.trim();
@@ -2077,7 +2180,7 @@
 
       if (filledDates.size > 0) {
         if (missingDates.length > 0) {
-          ketParts.push(`Tgl tidak diisi (di luar Sabtu, Minggu & Libur Nasional): tgl ${formatMissingDatesRange(missingDates)}`);
+          ketParts.push(`Tgl tidak diisi : tgl ${formatMissingDatesRange(missingDates)}`);
         } else {
           ketParts.push(`Semua hari kerja terisi penuh`);
         }
@@ -2164,6 +2267,8 @@
       state.personnel.forEach((p) => {
         if (!p.isKeteranganEditedManually) {
           p.keteranganManual = generateAutoKeterangan(p, state.bulan, state.tahun, state.liburNasionalStr);
+        } else {
+          p.keteranganManual = cleanKeteranganOutput(p.keteranganManual);
         }
       });
     }
@@ -2172,7 +2277,7 @@
       document.getElementById('selectBulan').value = state.bulan;
       document.getElementById('inputTahun').value = state.tahun;
       document.getElementById('inputHkEfektif').value = state.hkEfektif;
-      document.getElementById('selectKecamatan').value = state.kecamatan;
+      document.getElementById('selectKecamatan').value = normalizeKecamatanName(state.kecamatan) || 'Wanaraya';
       document.getElementById('inputLiburNasional').value = state.liburNasionalStr || '';
 
       updateHolidayHelperText();
@@ -2324,7 +2429,7 @@
           } else if (field === 'noSk') {
             person.noSk = parseNoSkValue(e.target.value);
           } else if (field === 'keteranganManual') {
-            person.keteranganManual = e.target.value;
+            person.keteranganManual = cleanKeteranganOutput(e.target.value);
             person.isKeteranganEditedManually = true;
           } else if (field === 'nama') {
             person[field] = sanitizeNamaOnly(e.target.value);
@@ -2715,10 +2820,8 @@
           }
 
           if (!isKorkabMode && parsed.kecamatanDrp) {
-            const matchedKec = KECAMATAN_OPTIONS.find(
-              (k) => k.toLowerCase() === parsed.kecamatanDrp.toLowerCase()
-            );
-            if (matchedKec) {
+            const matchedKec = normalizeKecamatanName(parsed.kecamatanDrp);
+            if (matchedKec && KECAMATAN_OPTIONS.includes(matchedKec)) {
               state.kecamatan = matchedKec;
             }
           }
@@ -3113,10 +3216,8 @@
         wsRekom.getCell(`AD${r}`).value = {
           formula: `IF(OR(S${r}<5,X${r}<40),"4. Tidak Dibayar",IF(AND(S${r}>=H${r},X${r}>=140,K${r}>=N${r}),"1. Dibayar Penuh",IF(AND(S${r}>=5,S${r}<=13,X${r}>=40),"3. Dibayar Honornya Saja",IF(OR(AND(S${r}>13,S${r}<H${r}),K${r}<N${r},X${r}<140),"2. Dibayar Sebagian",""))))`
         };
-        const ketWithJabatan = p.jabatan
-          ? `${p.keteranganManual || ''} [Jabatan: ${p.jabatan}]`.trim()
-          : (p.keteranganManual || '');
-        wsRekom.getCell(`AE${r}`).value = ketWithJabatan;
+        const ketClean = cleanKeteranganOutput(p.keteranganManual || '');
+        wsRekom.getCell(`AE${r}`).value = ketClean;
         wsRekom.getCell(`AF${r}`).value = p.alasanNonaktif || null;
         wsRekom.getCell(`AG${r}`).value = p.tglNonaktif || null;
 
@@ -3150,7 +3251,7 @@
           wsRekom.getCell(`Z${r}`).font = FONT_ALERT_RED;
         }
 
-        const ketLen = ketWithJabatan.length;
+        const ketLen = ketClean.length;
         wsRekom.getRow(r).height = ketLen > 90 ? 42 : ketLen > 50 ? 32 : 24;
       });
 
@@ -3692,7 +3793,7 @@
     });
 
     document.getElementById('selectKecamatan').addEventListener('change', (e) => {
-      state.kecamatan = e.target.value;
+      state.kecamatan = normalizeKecamatanName(e.target.value) || e.target.value;
       saveState();
     });
 
