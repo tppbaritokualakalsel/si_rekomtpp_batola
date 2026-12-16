@@ -174,7 +174,7 @@
 
       <!-- Versi Aplikasi & Copyright -->
       <div class="px-6 py-3.5 bg-sky-50/90 border-t border-sky-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
-        <span>Versi Aplikasi: <strong id="appVersionLabel" class="text-sky-950">V1.0.3</strong> • <span id="cloudSyncStatus" class="text-emerald-700 font-semibold">Cloud Aktif</span></span>
+        <span>Versi Aplikasi: <strong id="appVersionLabel" class="text-sky-950">V1.0.4</strong> • <span id="cloudSyncStatus" class="text-emerald-700 font-semibold">Cloud Aktif</span></span>
         <span>Copyright © 2026 <strong>Wahidin Ilmi, TPP Kec. Wanaraya</strong></span>
       </div>
     </div>
@@ -192,7 +192,7 @@
             <div class="flex items-center gap-2">
               <h1 class="text-base sm:text-lg font-bold tracking-tight">Panel Administrator — Si-RekomTPP</h1>
               <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-300/20 text-amber-200 border border-amber-300/40">
-                V1.0.3 • Mode Admin
+                V1.0.4 • Mode Admin
               </span>
             </div>
             <p class="text-xs text-sky-200/85">
@@ -337,7 +337,7 @@
 
     <footer class="bg-white border-t border-sky-200 py-4 px-6 text-xs text-slate-500">
       <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
-        <span>Si-RekomTPP Kabupaten Barito Kuala (V1.0.3) • Copyright © 2026 Wahidin Ilmi, TPP Kec. Wanaraya</span>
+        <span>Si-RekomTPP Kabupaten Barito Kuala (V1.0.4) • Copyright © 2026 Wahidin Ilmi, TPP Kec. Wanaraya</span>
         <span>Panel Administrasi Master Data SK & Akun</span>
       </div>
     </footer>
@@ -356,7 +356,7 @@
             <div class="flex items-center gap-2">
               <h1 class="text-base sm:text-lg font-bold tracking-tight">Si-RekomTPP Barito Kuala</h1>
               <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-100/20 text-sky-100 border border-sky-200/40">
-                V1.0.3 • DRP PDF → Excel (.xlsx)
+                V1.0.4 • DRP PDF → Excel (.xlsx)
               </span>
             </div>
             <p class="text-xs text-sky-100/85">
@@ -554,12 +554,12 @@
         <div class="bg-white rounded-xl border border-sky-200 p-4">
           <p class="text-xs font-semibold text-sky-800/80">Dibayar Sebagian</p>
           <p id="statDibayarSebagian" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">Ada selisih HK, KL, atau Jam Kerja</p>
+          <p id="statRoleBreakdown" class="text-[11px] text-slate-500 mt-0.5">Ada selisih HK, KL, atau Jam Kerja</p>
         </div>
         <div class="bg-white rounded-xl border border-sky-200 p-4">
           <p class="text-xs font-semibold text-sky-800/80">Perlu Verval / Cuti</p>
           <p id="statCutiOrKurang" class="text-2xl font-extrabold text-blue-600 mt-1">0</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">Ada tanggal kosong / cuti / kurang jam</p>
+          <p id="statRoleBreakdown" class="text-[11px] text-slate-500 mt-0.5">Ada tanggal kosong / cuti / kurang jam</p>
         </div>
       </section>
 
@@ -636,7 +636,7 @@
 
     <footer class="bg-white border-t border-sky-200 py-4 px-6 text-xs text-slate-500">
       <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
-        <span>Si-RekomTPP Kabupaten Barito Kuala (V1.0.3) • Copyright © 2026 Wahidin Ilmi, TPP Kec. Wanaraya</span>
+        <span>Si-RekomTPP Kabupaten Barito Kuala (V1.0.4) • Copyright © 2026 Wahidin Ilmi, TPP Kec. Wanaraya</span>
         <span>Pemrosesan PDF, Import Excel & pembuatan file Excel (.xlsx) berjalan 100% di browser Anda</span>
       </div>
     </footer>
@@ -663,6 +663,8 @@
       </div>
 
       <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <div id="valWeekendAlertBox" class="hidden rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950"></div>
+
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div class="rounded-xl border border-sky-200 bg-sky-50/70 p-3">
             <span class="text-slate-500 block">Jumlah Personel</span>
@@ -731,7 +733,7 @@
         'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    const APP_VERSION = 'V1.0.3';
+    const APP_VERSION = 'V1.0.4';
     const STORAGE_KEY_PREFIX = 'si_rekom_tpp_batola_v1_0_0_state';
     const AUTH_STORAGE_KEY = 'si_rekom_tpp_batola_v1_0_0_auth';
 
@@ -817,6 +819,56 @@
         .trim();
     }
 
+    function getWeekendInputDetailsForPerson(person, bulanName, tahun) {
+      const pos = normalizePosisiValue(person?.posisi || '');
+      if (pos !== 'PD' && pos !== 'PLD') {
+        return { isPdOrPld: false, saturdays: [], sundays: [], allWeekendDays: [] };
+      }
+
+      const monthIdx = (BULAN_MAP[String(bulanName || '').toUpperCase()] || 11) - 1;
+      const yearNum = Number(tahun) || 2026;
+      const daysInMonth = new Date(yearNum, monthIdx + 1, 0).getDate();
+      const dailyMap = person?.dailyMap || {};
+
+      const saturdays = [];
+      const sundays = [];
+
+      Object.entries(dailyMap).forEach(([dayKey, val]) => {
+        const d = Number(dayKey);
+        if (!Number.isInteger(d) || d < 1 || d > daysInMonth) return;
+        const hasActivity = (Number(val?.akt) || 0) > 0 || (Number(val?.kunlap) || 0) > 0;
+        if (!hasActivity) return;
+
+        const dow = new Date(yearNum, monthIdx, d).getDay();
+        if (dow === 6 && !saturdays.includes(d)) saturdays.push(d);
+        if (dow === 0 && !sundays.includes(d)) sundays.push(d);
+      });
+
+      saturdays.sort((a, b) => a - b);
+      sundays.sort((a, b) => a - b);
+      const allWeekendDays = [...new Set([...saturdays, ...sundays])].sort((a, b) => a - b);
+
+      return {
+        isPdOrPld: true,
+        saturdays,
+        sundays,
+        allWeekendDays
+      };
+    }
+
+    function formatWeekendDaysLabel(info, bulanName, tahun) {
+      const bShort = String(bulanName || '').slice(0, 3);
+      const yNum = Number(tahun) || 2026;
+      const parts = [];
+      if (info.saturdays.length > 0) {
+        parts.push(`Sabtu tgl ${info.saturdays.map((d) => `${d} ${bShort} ${yNum}`).join(', ')}`);
+      }
+      if (info.sundays.length > 0) {
+        parts.push(`Minggu tgl ${info.sundays.map((d) => `${d} ${bShort} ${yNum}`).join(', ')}`);
+      }
+      return parts.join(' & ');
+    }
+
     const DEFAULT_HOLIDAYS_BY_YEAR_MONTH = {
       '2025-1': [1, 27, 28, 29],
       '2025-3': [28, 29, 31],
@@ -880,6 +932,32 @@
       const trimmed = String(val).trim();
       const num = Number(trimmed);
       return !isNaN(num) ? num : trimmed;
+    }
+
+    function sortPersonnelByNoSk(list) {
+      return [...(list || [])].sort((a, b) => {
+        const hasA = hasValidNoSk(a?.noSk);
+        const hasB = hasValidNoSk(b?.noSk);
+        if (hasA && !hasB) return -1;
+        if (!hasA && hasB) return 1;
+        if (hasA && hasB) {
+          const numA = Number(String(a.noSk).trim());
+          const numB = Number(String(b.noSk).trim());
+          const isNumA = !isNaN(numA);
+          const isNumB = !isNaN(numB);
+          if (isNumA && isNumB && numA !== numB) {
+            return numA - numB;
+          }
+          const strCmp = String(a.noSk).trim().localeCompare(String(b.noSk).trim(), 'id', {
+            numeric: true,
+            sensitivity: 'base'
+          });
+          if (strCmp !== 0) return strCmp;
+        }
+        return sanitizeNamaOnly(a?.nama).localeCompare(sanitizeNamaOnly(b?.nama), 'id', {
+          sensitivity: 'base'
+        });
+      });
     }
 
     function setCloudSyncBadge(text, isError = false) {
@@ -1177,7 +1255,7 @@
         }
         if (uploadSubtitleEl) {
           uploadSubtitleEl.textContent =
-            'Nomor SK akan otomatis terdeteksi berdasarkan Master Data SK yang dikelola Admin.';
+            'Nomor SK akan otomatis terdeteksi berdasarkan Master Data SK yang dikelola Admin. Input hari Sabtu & Minggu diperbolehkan untuk PD & PLD.';
         }
         if (kecWrapEl) {
           kecWrapEl.classList.remove('hidden');
@@ -1404,6 +1482,8 @@
       const valKey = getValidationKey(activeValidationKecamatan);
       const valInfo = validatedKecamatanMap[valKey] || null;
       const hkRef = Number(sub.hk_efektif) || Number(state.hkEfektif) || 21;
+      const subBulan = String(sub.periode_bulan || state.bulan || 'NOVEMBER').toUpperCase();
+      const subTahun = Number(sub.periode_tahun || state.tahun || 2026);
 
       document.getElementById('valModalTitle').textContent = `Validasi Rekomendasi — Kecamatan ${activeValidationKecamatan}`;
       const waktuKirim = sub.updated_at
@@ -1416,7 +1496,7 @@
           })
         : '-';
       document.getElementById('valModalMeta').textContent =
-        `Periode: ${sub.periode_bulan} ${sub.periode_tahun} • Dikirim oleh: ${sub.submitted_by_nama || '-'} • Waktu kirim: ${waktuKirim}`;
+        `Periode: ${subBulan} ${subTahun} • Dikirim oleh: ${sub.submitted_by_nama || '-'} • Waktu kirim: ${waktuKirim}`;
 
       const badge = document.getElementById('valModalStatusBadge');
       if (valInfo) {
@@ -1433,6 +1513,9 @@
         badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-300/20 text-amber-200 border border-amber-300/40';
       }
 
+      const weekendAlertBox = document.getElementById('valWeekendAlertBox');
+      const weekendFindings = [];
+
       let penuh = 0;
       let sebagian = 0;
       let cutiAtauKurang = 0;
@@ -1442,6 +1525,18 @@
 
       list.forEach((p, idx) => {
         const m = computeRowMetrics(p, hkRef);
+        const cleanNama = sanitizeNamaOnly(p.nama);
+        const posNorm = normalizePosisiValue(p.posisi || '');
+        const wkInfo = getWeekendInputDetailsForPerson(p, subBulan, subTahun);
+
+        if (wkInfo.isPdOrPld && wkInfo.allWeekendDays.length > 0) {
+          weekendFindings.push({
+            nama: cleanNama,
+            posisi: posNorm,
+            detail: formatWeekendDaysLabel(wkInfo, subBulan, subTahun)
+          });
+        }
+
         if (m.rekomendasi.startsWith('1.')) penuh++;
         else if (m.rekomendasi.startsWith('2.')) sebagian++;
         if ((Number(p.hariCuti) || 0) > 0 || m.isHkKurang || m.isKlKurang || m.isJamKurang) {
@@ -1453,7 +1548,14 @@
         tr.innerHTML = `
           <td class="p-2 border-r border-sky-100 text-center font-bold text-slate-500">${idx + 1}</td>
           <td class="p-2 border-r border-sky-100 text-center font-bold text-emerald-800">${p.noSk || '-'}</td>
-          <td class="p-2 border-r border-sky-100 font-bold text-slate-800">${sanitizeNamaOnly(p.nama)}</td>
+          <td class="p-2 border-r border-sky-100 font-bold text-slate-800">
+            ${cleanNama}
+            ${
+              wkInfo.isPdOrPld && wkInfo.allWeekendDays.length > 0
+                ? `<span class="mt-0.5 inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300">Input Sabtu/Minggu (${formatWeekendDaysLabel(wkInfo, subBulan, subTahun)})</span>`
+                : ''
+            }
+          </td>
           <td class="p-2 border-r border-sky-100">
             <span class="font-semibold">${p.posisi || '-'}</span>
             ${p.jabatan ? `<span class="text-slate-500 block text-[11px]">${p.jabatan}</span>` : ''}
@@ -1466,6 +1568,30 @@
         `;
         tbody.appendChild(tr);
       });
+
+      if (weekendAlertBox) {
+        if (weekendFindings.length > 0) {
+          weekendAlertBox.classList.remove('hidden');
+          const itemsHtml = weekendFindings
+            .map(
+              (wf) =>
+                `<li><strong>${wf.nama}</strong> — Posisi: <strong>${wf.posisi}</strong> (${wf.detail})</li>`
+            )
+            .join('');
+          weekendAlertBox.innerHTML = `
+            <div class="font-extrabold text-amber-950 mb-1">
+              Pemberitahuan Input Kegiatan di Hari Sabtu / Minggu (PD & PLD):
+            </div>
+            <p class="text-amber-900 mb-1">
+              Terdapat <strong>${weekendFindings.length}</strong> personel PD/PLD yang memiliki input kegiatan pada hari Sabtu/Minggu (tetap diperbolehkan):
+            </p>
+            <ul class="list-disc pl-5 space-y-0.5 text-amber-950 font-medium">${itemsHtml}</ul>
+          `;
+        } else {
+          weekendAlertBox.classList.add('hidden');
+          weekendAlertBox.innerHTML = '';
+        }
+      }
 
       document.getElementById('valStatPersonel').textContent = String(list.length);
       document.getElementById('valStatPenuh').textContent = String(penuh);
@@ -1617,6 +1743,15 @@
           ? new Date(sub.updated_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
           : '';
 
+        const subBulan = sub ? String(sub.periode_bulan || state.bulan || 'NOVEMBER').toUpperCase() : state.bulan;
+        const subTahun = sub ? Number(sub.periode_tahun || state.tahun || 2026) : state.tahun;
+        const weekendPdPldCount = isSent
+          ? sub.personnel_list.filter((person) => {
+              const wInfo = getWeekendInputDetailsForPerson(person, subBulan, subTahun);
+              return wInfo.isPdOrPld && wInfo.allWeekendDays.length > 0;
+            }).length
+          : 0;
+
         const card = document.createElement('div');
         card.className = isSent
           ? isValidated
@@ -1644,6 +1779,13 @@
                 : 'Menunggu pengiriman'
             }
           </p>
+          ${
+            weekendPdPldCount > 0
+              ? `<p class="text-[10px] font-bold text-amber-800 bg-amber-100/90 border border-amber-300 rounded px-1.5 py-0.5">
+                   Ada ${weekendPdPldCount} PD/PLD input Sabtu/Minggu
+                 </p>`
+              : ''
+          }
         `;
 
         if (isSent) {
@@ -1727,6 +1869,7 @@
             kecamatanAsal: kecName,
             keteranganManual: cleanKeteranganOutput(person.keteranganManual)
           };
+          applyMasterSkToRecord(cloned, false);
           if (kecName && !String(cloned.keteranganManual).includes(`[Kec. ${kecName}]`)) {
             cloned.keteranganManual = `${cloned.keteranganManual ? cloned.keteranganManual + ' ' : ''}[Kec. ${kecName}]`.trim();
           }
@@ -2257,7 +2400,7 @@
       if (infoEl) {
         const holidayArr = Array.from(workInfo.holidaySet).sort((a, b) => a - b);
         infoEl.textContent =
-          `Total ${workInfo.daysInMonth} hari | Sabtu & Minggu (Libur): tgl ${workInfo.weekendDays.join(', ')} | ` +
+          `Total ${workInfo.daysInMonth} hari | Sabtu & Minggu: tgl ${workInfo.weekendDays.join(', ')} (diperbolehkan untuk PD/PLD) | ` +
           `Libur Nasional: ${holidayArr.length > 0 ? 'tgl ' + holidayArr.join(', ') : 'tidak ada'} ` +
           `=> ${workInfo.workingDays.length} hari kerja efektif.`;
       }
@@ -2796,6 +2939,7 @@
       logDiv.innerHTML = '';
 
       let loadedCount = 0;
+      const weekendAlerts = [];
 
       const isKorkabMode = isKoordinatorKabupatenSession();
 
@@ -2881,10 +3025,23 @@
 
           loadedCount++;
 
+          const wkInfo = getWeekendInputDetailsForPerson(personRecord, state.bulan, state.tahun);
+          const hasWeekendInput = wkInfo.isPdOrPld && wkInfo.allWeekendDays.length > 0;
+          if (hasWeekendInput) {
+            weekendAlerts.push(
+              `${personRecord.nama} (${normalizePosisiValue(personRecord.posisi)}: ${formatWeekendDaysLabel(wkInfo, state.bulan, state.tahun)})`
+            );
+          }
+
           const chip = document.createElement('span');
-          chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 font-medium';
+          chip.className = hasWeekendInput
+            ? 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-950 border border-amber-300 font-semibold'
+            : 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 font-medium';
           const skLabel = hasValidNoSk(personRecord.noSk) ? `No SK: ${personRecord.noSk}` : (matchedSk ? 'SK Cocok' : 'No SK Kosong');
-          chip.textContent = `${file.name} -> ${personRecord.nama} (${skLabel} • ${parsed.hkDrp} HK • ${parsed.jamFormatted})`;
+          const wkSuffix = hasWeekendInput
+            ? ` • PEMBERITAHUAN: Ada input Sabtu/Minggu (${formatWeekendDaysLabel(wkInfo, state.bulan, state.tahun)}) - Diperbolehkan`
+            : '';
+          chip.textContent = `${file.name} -> ${personRecord.nama} (${skLabel} • ${parsed.hkDrp} HK • ${parsed.jamFormatted})${wkSuffix}`;
           logDiv.appendChild(chip);
         } catch (err) {
           console.error(err);
@@ -2895,12 +3052,26 @@
         }
       }
 
+      if (weekendAlerts.length > 0) {
+        const alertBanner = document.createElement('div');
+        alertBanner.className = 'w-full rounded-xl bg-amber-50 border border-amber-300 px-3.5 py-2.5 text-xs text-amber-950 font-semibold';
+        alertBanner.innerHTML =
+          `<strong>Pemberitahuan Input Sabtu/Minggu (PD & PLD):</strong> Terdapat input kegiatan di hari Sabtu/Minggu pada DRP <strong>${weekendAlerts.join('; ')}</strong>. Input pada hari Sabtu/Minggu tetap diperbolehkan.`;
+        logDiv.prepend(alertBanner);
+      }
+
       refreshAllAutoKeterangan();
       saveState();
       renderAll();
 
-      statusBadge.textContent = `Berhasil memuat ${loadedCount}/${files.length} PDF ke tabel`;
-      statusBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800';
+      statusBadge.textContent =
+        weekendAlerts.length > 0
+          ? `Dimuat ${loadedCount}/${files.length} PDF • Ada input Sabtu/Minggu (PD/PLD)`
+          : `Berhasil memuat ${loadedCount}/${files.length} PDF ke tabel`;
+      statusBadge.className =
+        weekendAlerts.length > 0
+          ? 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300'
+          : 'text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800';
     }
 
     function isKoordinatorKabupatenItem(item) {
@@ -2926,19 +3097,75 @@
       return false;
     }
 
-    function getOrderedTapmForSignature() {
+    function isKoordinatorKecamatanItem(item) {
+      const jab = String(item?.jabatan || '').trim().toLowerCase();
+      if (jab.includes('koordinator kecamatan') || jab.includes('korcam')) {
+        return true;
+      }
+
+      if (!isKoordinatorKabupatenSession() && authState.session && authState.session.role !== 'admin') {
+        const sessNik = String(authState.session.nik || '').replace(/\D+/g, '').trim();
+        const itemNik = String(item?.nik || '').replace(/\D+/g, '').trim();
+        if (sessNik && itemNik && sessNik === itemNik) {
+          return true;
+        }
+
+        const sessNormName = normalizeNameForMatch(authState.session.nama || '');
+        const itemNormName = normalizeNameForMatch(item?.nama || '');
+        if (sessNormName && itemNormName && sessNormName === itemNormName) {
+          return true;
+        }
+      }
+
+      return false;
+    }
+
+    function getOrderedTapmForSignature(sortedPersonnelList = []) {
       const masterTapm = (state.masterSk || []).filter(
         (m) => normalizePosisiValue(m.posisi) === 'TAPM Kab/Kota'
       );
 
-      if (masterTapm.length === 0) {
-        return [];
-      }
+      const uploadedTapm = (sortedPersonnelList || []).filter(
+        (p) => normalizePosisiValue(p.posisi) === 'TAPM Kab/Kota'
+      );
 
-      const korkabItems = masterTapm.filter((item) => isKoordinatorKabupatenItem(item));
-      const otherTapmItems = masterTapm.filter((item) => !isKoordinatorKabupatenItem(item));
+      const combinedMap = new Map();
+      [...masterTapm, ...uploadedTapm].forEach((item) => {
+        const cleanNik = String(item.nik || '').replace(/\D+/g, '').trim();
+        const key = cleanNik || normalizeNameForMatch(item.nama);
+        if (!key) return;
+        if (!combinedMap.has(key)) {
+          combinedMap.set(key, {
+            noSk: item.noSk,
+            nama: sanitizeNamaOnly(item.nama),
+            nik: item.nik || '',
+            posisi: 'TAPM Kab/Kota',
+            jabatan: item.jabatan || ''
+          });
+        } else if (!combinedMap.get(key).jabatan && item.jabatan) {
+          combinedMap.get(key).jabatan = item.jabatan;
+        }
+      });
+
+      const allTapm = sortPersonnelByNoSk(Array.from(combinedMap.values()));
+      if (allTapm.length === 0) return [];
+
+      const korkabItems = allTapm.filter((item) => isKoordinatorKabupatenItem(item));
+      const otherTapmItems = allTapm.filter((item) => !isKoordinatorKabupatenItem(item));
 
       return [...korkabItems, ...otherTapmItems];
+    }
+
+    function getOrderedPdForSignature(sortedPersonnelList = []) {
+      const pdList = (sortedPersonnelList || []).filter(
+        (p) => normalizePosisiValue(p.posisi) === 'PD'
+      );
+      if (pdList.length === 0) return [];
+
+      const korcamItems = pdList.filter((item) => isKoordinatorKecamatanItem(item));
+      const otherPdItems = pdList.filter((item) => !isKoordinatorKecamatanItem(item));
+
+      return [...korcamItems, ...otherPdItems];
     }
 
     async function exportToExcel() {
@@ -2999,6 +3226,17 @@
         alert('Tabel masih kosong. Unggah minimal 1 file PDF DRP terlebih dahulu sebelum mencetak Excel.');
         return;
       }
+
+      // Pastikan setiap baris memiliki No SK dari Master SK (jika cocok) lalu urutkan berdasarkan Nomor SK
+      const preparedPersonnel = (sourcePersonnel || []).map((p) => {
+        const cloned = {
+          ...p,
+          nama: sanitizeNamaOnly(p.nama)
+        };
+        applyMasterSkToRecord(cloned, false);
+        return cloned;
+      });
+      const sortedSourcePersonnel = sortPersonnelByNoSk(preparedPersonnel);
 
       const wb = new ExcelJS.Workbook();
       wb.creator = 'Si-RekomTPP Barito Kuala';
@@ -3164,7 +3402,7 @@
       const dataStartRow = 8;
       const greenInputCols = [4, 5, 8, 9, 10, 11, 17, 18, 21, 23, 28, 29, 31];
 
-      sourcePersonnel.forEach((p, idx) => {
+      sortedSourcePersonnel.forEach((p, idx) => {
         const r = dataStartRow + idx;
         const cleanNama = sanitizeNamaOnly(p.nama);
         const metrics = computeRowMetrics(p, state.hkEfektif);
@@ -3255,7 +3493,7 @@
         wsRekom.getRow(r).height = ketLen > 90 ? 42 : ketLen > 50 ? 32 : 24;
       });
 
-      const dataEndRow = dataStartRow + sourcePersonnel.length - 1;
+      const dataEndRow = dataStartRow + sortedSourcePersonnel.length - 1;
 
       if (dataEndRow >= dataStartRow) {
         wsRekom.addConditionalFormatting({
@@ -3298,7 +3536,7 @@
         wsRekom.getCell(`AG${signStartRow + 1}`).font = { bold: true, size: 10 };
         wsRekom.getCell(`AG${signStartRow + 3}`).value = 'Nama:';
 
-        const orderedTapm = getOrderedTapmForSignature();
+        const orderedTapm = getOrderedTapmForSignature(sortedSourcePersonnel);
         if (orderedTapm.length > 0) {
           orderedTapm.forEach((tapm, i) => {
             wsRekom.getCell(`AG${signStartRow + 5 + i * 2}`).value = `${i + 1}. ${sanitizeNamaOnly(tapm.nama)}`;
@@ -3308,12 +3546,14 @@
         }
       } else {
         wsRekom.getCell(`AG${signStartRow}`).value = 'Pendamping Desa';
+        wsRekom.getCell(`AG${signStartRow}`).font = { bold: true, size: 10 };
         wsRekom.getCell(`AG${signStartRow + 1}`).value = `Kecamatan ${state.kecamatan}`;
+        wsRekom.getCell(`AG${signStartRow + 1}`).font = { bold: true, size: 10 };
         wsRekom.getCell(`AG${signStartRow + 3}`).value = 'Nama';
 
-        const pdList = sourcePersonnel.filter((p) => (p.posisi || '').toUpperCase() === 'PD');
-        if (pdList.length > 0) {
-          pdList.forEach((pd, i) => {
+        const orderedPdList = getOrderedPdForSignature(sortedSourcePersonnel);
+        if (orderedPdList.length > 0) {
+          orderedPdList.forEach((pd, i) => {
             wsRekom.getCell(`AG${signStartRow + 5 + i * 2}`).value = `${i + 1}. ${sanitizeNamaOnly(pd.nama)}`;
           });
         } else {
@@ -3344,7 +3584,7 @@
       const FILL_SUN_RED = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFF8989' } };
 
       let currentHkRow = 4;
-      sourcePersonnel.forEach((p) => {
+      sortedSourcePersonnel.forEach((p) => {
         const cleanNama = sanitizeNamaOnly(p.nama);
         const kecSuffix = p.kecamatanAsal ? ` (${p.kecamatanAsal})` : '';
         wsHk.getCell(`B${currentHkRow}`).value = `${cleanNama}${kecSuffix} - Bulan ${state.bulan.slice(0, 3)}. ${state.tahun}`;
